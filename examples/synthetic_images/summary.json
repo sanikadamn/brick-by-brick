@@ -1,0 +1,240 @@
+[
+  {
+    "file": "samples/000000.npz",
+    "structure_id": "synthetic_edge",
+    "object_id": "synthetic_edge_object",
+    "category_id": "synthetic",
+    "captions": [
+      "Synthetic boundary check, not an object."
+    ],
+    "source_split": "test",
+    "geometry_hash": "d0ebaf713bc2c4fa7d2a9471db1c999754285f52d9375fb44d1238b768303038",
+    "brick_count": 1,
+    "occupied_voxels": 8,
+    "plotted_layer": 19,
+    "preview": "000000.png",
+    "first_bricks": [
+      [
+        1,
+        8,
+        19,
+        12,
+        19
+      ]
+    ],
+    "tensor_shapes": {
+      "input": [
+        1,
+        20,
+        20,
+        20
+      ],
+      "occupancy": [
+        1,
+        20,
+        20,
+        20
+      ],
+      "brick_type": [
+        20,
+        20,
+        20
+      ],
+      "anchor_xyz": [
+        3,
+        20,
+        20,
+        20
+      ],
+      "anchor_offset": [
+        3,
+        20,
+        20,
+        20
+      ],
+      "valid_mask": [
+        20,
+        20,
+        20
+      ],
+      "instance_id": [
+        20,
+        20,
+        20
+      ],
+      "bricks": [
+        1,
+        5
+      ]
+    },
+    "provenance": "See raw source and download metadata"
+  },
+  {
+    "file": "samples/000002.npz",
+    "structure_id": "synthetic_vertical",
+    "object_id": "synthetic_square",
+    "category_id": "synthetic",
+    "captions": [
+      "Same input geometry, alternative valid partition."
+    ],
+    "source_split": "train",
+    "geometry_hash": "49a73dbe90e5a0478ddacd94c87e0906bec78ff102255eb85d16d819bba457de",
+    "brick_count": 2,
+    "occupied_voxels": 4,
+    "plotted_layer": 0,
+    "preview": "000002.png",
+    "first_bricks": [
+      [
+        1,
+        2,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        2,
+        1,
+        0,
+        0
+      ]
+    ],
+    "tensor_shapes": {
+      "input": [
+        1,
+        20,
+        20,
+        20
+      ],
+      "occupancy": [
+        1,
+        20,
+        20,
+        20
+      ],
+      "brick_type": [
+        20,
+        20,
+        20
+      ],
+      "anchor_xyz": [
+        3,
+        20,
+        20,
+        20
+      ],
+      "anchor_offset": [
+        3,
+        20,
+        20,
+        20
+      ],
+      "valid_mask": [
+        20,
+        20,
+        20
+      ],
+      "instance_id": [
+        20,
+        20,
+        20
+      ],
+      "bricks": [
+        2,
+        5
+      ]
+    },
+    "provenance": "See raw source and download metadata"
+  },
+  {
+    "file": "samples/000001.npz",
+    "structure_id": "synthetic_layers",
+    "object_id": "synthetic_two_layers",
+    "category_id": "synthetic",
+    "captions": [
+      "Synthetic crossed two-layer assembly."
+    ],
+    "source_split": "train",
+    "geometry_hash": "7b0b656cad90a8620d477a2a8f3cab7df6c5ebf05c21195f80787d9ed44d6d99",
+    "brick_count": 4,
+    "occupied_voxels": 32,
+    "plotted_layer": 0,
+    "preview": "000001.png",
+    "first_bricks": [
+      [
+        2,
+        4,
+        3,
+        5,
+        0
+      ],
+      [
+        2,
+        4,
+        5,
+        5,
+        0
+      ],
+      [
+        4,
+        2,
+        3,
+        5,
+        1
+      ],
+      [
+        4,
+        2,
+        3,
+        7,
+        1
+      ]
+    ],
+    "tensor_shapes": {
+      "input": [
+        1,
+        20,
+        20,
+        20
+      ],
+      "occupancy": [
+        1,
+        20,
+        20,
+        20
+      ],
+      "brick_type": [
+        20,
+        20,
+        20
+      ],
+      "anchor_xyz": [
+        3,
+        20,
+        20,
+        20
+      ],
+      "anchor_offset": [
+        3,
+        20,
+        20,
+        20
+      ],
+      "valid_mask": [
+        20,
+        20,
+        20
+      ],
+      "instance_id": [
+        20,
+        20,
+        20
+      ],
+      "bricks": [
+        4,
+        5
+      ]
+    },
+    "provenance": "See raw source and download metadata"
+  }
+]

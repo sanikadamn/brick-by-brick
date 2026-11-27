@@ -1,0 +1,4 @@
+{"structure_id":"synthetic_horizontal","object_id":"synthetic_square","category_id":"synthetic","source_split":"train","captions":["Synthetic ambiguity test, not a dataset sample."],"bricks":"2x1 (0,0,0)\n2x1 (0,1,0)"}
+{"structure_id":"synthetic_vertical","object_id":"synthetic_square","category_id":"synthetic","source_split":"train","captions":["Same input geometry, alternative valid partition."],"bricks":"1x2 (0,0,0)\n1x2 (1,0,0)"}
+{"structure_id":"synthetic_layers","object_id":"synthetic_two_layers","category_id":"synthetic","source_split":"train","captions":["Synthetic crossed two-layer assembly."],"bricks":"2x4 (3,5,0)\n2x4 (5,5,0)\n4x2 (3,5,1)\n4x2 (3,7,1)"}
+{"structure_id":"synthetic_edge","object_id":"synthetic_edge_object","category_id":"synthetic","source_split":"test","captions":["Synthetic boundary check, not an object."],"bricks":"1x8 (19,12,19)"}

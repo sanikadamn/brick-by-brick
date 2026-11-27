@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "grid": 20,
+  "axis_order": "ZYX",
+  "vector_order": "XYZ",
+  "type_ignore_index": -100,
+  "anchor_background": -1,
+  "layout_policy": "canonical",
+  "seed": 42,
+  "val_fraction": 0.0,
+  "raw_rows": 4,
+  "prepared_rows": 3,
+  "counts": {
+    "train": 2,
+    "val": 0,
+    "test": 1
+  },
+  "geometry_groups": 3,
+  "ambiguous_geometry_groups": 1,
+  "split_components": 3,
+  "official_train_rows_moved_to_test": 0,
+  "types": [
+    {
+      "id": 0,
+      "size_x": 1,
+      "size_y": 1,
+      "physical_type": "1x1",
+      "observed_brick_count": 0
+    },
+    {
+      "id": 1,
+      "size_x": 1,
+      "size_y": 2,
+      "physical_type": "1x2",
+      "observed_brick_count": 2
+    },
+    {
+      "id": 2,
+      "size_x": 2,
+      "size_y": 1,
+      "physical_type": "1x2",
+      "observed_brick_count": 2
+    },
+    {
+      "id": 3,
+      "size_x": 1,
+      "size_y": 4,
+      "physical_type": "1x4",
+      "observed_brick_count": 0
+    },
+    {
+      "id": 4,
+      "size_x": 4,
+      "size_y": 1,
+      "physical_type": "1x4",
+      "observed_brick_count": 0
+    },
+    {
+      "id": 5,
+      "size_x": 1,
+      "size_y": 6,
+      "physical_type": "1x6",
+      "observed_brick_count": 0
+    },
+    {
+      "id": 6,
+      "size_x": 6,
+      "size_y": 1,
+      "physical_type": "1x6",
+      "observed_brick_count": 0
+    },
+    {
+      "id": 7,
+      "size_x": 1,
+      "size_y": 8,
+      "physical_type": "1x8",
+      "observed_brick_count": 1
+    },
+    {
+      "id": 8,
+      "size_x": 8,
+      "size_y": 1,
+      "physical_type": "1x8",
+      "observed_brick_count": 0
+    },
+    {
+      "id": 9,
+      "size_x": 2,
+      "size_y": 2,
+      "physical_type": "2x2",
+      "observed_brick_count": 0
+    },
+    {
+      "id": 10,
+      "size_x": 2,
+      "size_y": 4,
+      "physical_type": "2x4",
+      "observed_brick_count": 2
+    },
+    {
+      "id": 11,
+      "size_x": 4,
+      "size_y": 2,
+      "physical_type": "2x4",
+      "observed_brick_count": 2
+    },
+    {
+      "id": 12,
+      "size_x": 2,
+      "size_y": 6,
+      "physical_type": "2x6",
+      "observed_brick_count": 0
+    },
+    {
+      "id": 13,
+      "size_x": 6,
+      "size_y": 2,
+      "physical_type": "2x6",
+      "observed_brick_count": 0
+    }
+  ]
+}

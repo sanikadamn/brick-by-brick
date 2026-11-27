@@ -1,0 +1,24 @@
+test_adjacent_same_type_distinct_instances (test_pipeline.EncodingTests.test_adjacent_same_type_distinct_instances) ... ok
+test_background (test_pipeline.EncodingTests.test_background) ... ok
+test_corruption_is_detected (test_pipeline.EncodingTests.test_corruption_is_detected) ... ok
+test_exact_axes_and_anchor (test_pipeline.EncodingTests.test_exact_axes_and_anchor) ... ok
+test_inventory_and_orientation (test_pipeline.EncodingTests.test_inventory_and_orientation) ... ok
+test_npz_round_trip (test_pipeline.EncodingTests.test_npz_round_trip) ... ok
+test_padding_preserves_native_geometry (test_pipeline.EncodingTests.test_padding_preserves_native_geometry) ... ok
+test_parse_whitespace_and_sort (test_pipeline.EncodingTests.test_parse_whitespace_and_sort) ... ok
+test_professor_example (test_pipeline.EncodingTests.test_professor_example) ... ok
+test_reject_bounds_and_unknown (test_pipeline.EncodingTests.test_reject_bounds_and_unknown) ... ok
+test_reject_malformed (test_pipeline.EncodingTests.test_reject_malformed) ... ok
+test_reject_overlap_and_empty (test_pipeline.EncodingTests.test_reject_overlap_and_empty) ... ok
+test_all_policy_preserves_alternatives (test_pipeline.PreparationTests.test_all_policy_preserves_alternatives) ... ok
+test_canonical_and_transitive_split (test_pipeline.PreparationTests.test_canonical_and_transitive_split) ... ok
+test_duplicate_id_fails (test_pipeline.PreparationTests.test_duplicate_id_fails) ... ok
+test_invalid_row_names_source (test_pipeline.PreparationTests.test_invalid_row_names_source) ... ok
+test_never_overwrites (test_pipeline.PreparationTests.test_never_overwrites) ... ok
+test_order_invariant_selection (test_pipeline.PreparationTests.test_order_invariant_selection) ... ok
+test_torch_batch_loss_backward_and_corruption (test_pipeline.PreparationTests.test_torch_batch_loss_backward_and_corruption) ... skipped 'PyTorch not installed'
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.133s
+
+OK (skipped=1)
