@@ -1,0 +1,6 @@
+# Activate a CUDA-enabled PyTorch environment on the AWS DLAMI first.
+# This file intentionally does not replace your installed GPU torch build.
+numpy>=1.24
+matplotlib>=3.7
+wandb>=0.17
+# Required separately: torch>=2.3 (GPU build for the AWS training run)
