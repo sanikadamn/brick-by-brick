@@ -25,7 +25,7 @@ wandb login
 DEVICE=cuda bash scripts/smoke_test.sh
 
 # Train on your existing data, then evaluate best.pt on the test split.
-DATA_DIR=/opt/dlami/nvme/brick_project/prepared \
+DATA_DIR=/opt/dlami/nvme/brick-by-brick/prepared \
 RUN_NAME=brick_unet_v1 \
 WANDB_PROJECT=brick-by-brick \
 OCCUPANCY_WEIGHT=1.0 \
@@ -48,7 +48,7 @@ Run outputs default to `runs/<RUN_NAME>` inside your code directory. Set `RUN_DI
 to a location on persistent storage if your code itself is on ephemeral storage:
 
 ```bash
-DATA_DIR=/opt/dlami/nvme/brick_project/prepared \
+DATA_DIR=/opt/dlami/nvme/brick-by-brick/prepared \
 RUN_DIR="$HOME/brick_runs/brick_unet_v1" \
 RUN_NAME=brick_unet_v1 \
 bash scripts/train_and_evaluate.sh
@@ -245,7 +245,7 @@ gradient scaler, epoch/step counters, best-validation tracking, and configuratio
 
 ```bash
 RESUME="$HOME/brick_runs/brick_unet_v1/last.pt" \
-DATA_DIR=/opt/dlami/nvme/brick_project/prepared \
+DATA_DIR=/opt/dlami/nvme/brick-by-brick/prepared \
 WANDB_MODE=online \
 bash scripts/train_and_evaluate.sh
 ```
@@ -276,7 +276,7 @@ an exhaustive archive/label check when needed (`VALIDATE_DATA=1` in the launcher
 ```bash
 python evaluate.py \
     --checkpoint "$HOME/brick_runs/brick_unet_v1/best.pt" \
-    --data /opt/dlami/nvme/brick_project/prepared \
+    --data /opt/dlami/nvme/brick-by-brick/prepared \
     --split test \
     --out "$HOME/brick_runs/brick_unet_v1/test_evaluation" \
     --device cuda --precision bf16 --batch-size 8 --workers 2 \

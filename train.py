@@ -18,7 +18,7 @@ from training_utils import (ExperimentLogger,append_json,autocast,data_fingerpri
 
 def parser():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--data',default='/opt/dlami/nvme/brick_project/prepared')
+    p.add_argument('--data',default='/opt/dlami/nvme/brick-by-brick/prepared')
     p.add_argument('--run-dir',default=None)
     p.add_argument('--run-name',default='brick-unet')
     p.add_argument('--epochs',type=int,default=100)

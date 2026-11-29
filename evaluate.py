@@ -13,7 +13,7 @@ from training_utils import ExperimentLogger,data_fingerprint,evaluate_loader,res
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--checkpoint',type=Path,required=True)
-    p.add_argument('--data',default='/opt/dlami/nvme/brick_project/prepared')
+    p.add_argument('--data',default='/opt/dlami/nvme/brick-by-brick/prepared')
     p.add_argument('--out',type=Path,required=True)
     p.add_argument('--split',choices=['val','test'],default='test')
     p.add_argument('--batch-size',type=int,default=8)

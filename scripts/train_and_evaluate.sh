@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 PYTHON_BIN="${PYTHON_BIN:-python}"
-DATA_DIR="${DATA_DIR:-/opt/dlami/nvme/brick_project/prepared}"
+DATA_DIR="${DATA_DIR:-/opt/dlami/nvme/brick-by-brick/prepared}"
 RUN_NAME="${RUN_NAME:-brick_unet_$(date -u +%Y%m%dT%H%M%SZ)}"
 if [[ -n "${RESUME:-}" && -z "${RUN_DIR:-}" ]]; then
     RUN_DIR="$(dirname "$RESUME")"
@@ -14,8 +14,8 @@ DEVICE="${DEVICE:-cuda}"
 WANDB_MODE="${WANDB_MODE:-online}"
 export PYTHONUNBUFFERED=1
 export OMP_NUM_THREADS="${OMP_NUM_THREADS:-2}"
-export WANDB_CACHE_DIR="${WANDB_CACHE_DIR:-/opt/dlami/nvme/brick_project/wandb_cache}"
-export WANDB_DATA_DIR="${WANDB_DATA_DIR:-/opt/dlami/nvme/brick_project/wandb_data}"
+export WANDB_CACHE_DIR="${WANDB_CACHE_DIR:-/opt/dlami/nvme/brick-by-brick/wandb_cache}"
+export WANDB_DATA_DIR="${WANDB_DATA_DIR:-/opt/dlami/nvme/brick-by-brick/wandb_data}"
 
 [[ -f "$DATA_DIR/metadata.json" ]] || { echo "Prepared data missing: $DATA_DIR" >&2; exit 1; }
 "$PYTHON_BIN" -c 'import torch; print("PyTorch:", torch.__version__, "CUDA:", torch.cuda.is_available()); print(torch.cuda.get_device_name(0) if torch.cuda.is_available() else "CPU")'
