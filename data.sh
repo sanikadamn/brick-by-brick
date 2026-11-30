@@ -21,3 +21,7 @@ python visualize.py \
 python example_batch.py \
     --data /opt/dlami/nvme/brick-by-brick/prepared \
     --batch-size 8
+    
+python prepare_joint.py \
+  --data /opt/dlami/nvme/brick-by-brick/prepared \
+  --out /opt/dlami/nvme/brick-by-brick/prepared_joint85

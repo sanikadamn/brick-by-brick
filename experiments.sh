@@ -1,0 +1,43 @@
+unset RESUME
+
+MODEL_VARIANT=joint85 \
+DATA_DIR=/opt/dlami/nvme/brick-by-brick/prepared_joint85 \
+RUN_DIR="$HOME/brick_runs/joint85_c32_wd1e3" \
+RUN_NAME=joint85_c32_wd1e3 \
+WANDB_PROJECT=brick-by-brick \
+BASE_CHANNELS=32 \
+BLOCKS_PER_STAGE=2 \
+DROPOUT=0.1 \
+LR=0.0003 \
+WEIGHT_DECAY=0.001 \
+EPOCHS=100 \
+PATIENCE=10 \
+BATCH_SIZE=8 \
+SEED=42 \
+OCCUPANCY_WEIGHT=0.1 \
+JOINT_WEIGHT=1.0 \
+TYPE_AUX_WEIGHT=0.0 \
+EVAL_SPLIT=val \
+bash scripts/run_experiment.sh
+
+unset RESUME
+
+MODEL_VARIANT=joint85 \
+DATA_DIR=/opt/dlami/nvme/brick-by-brick/prepared_joint85 \
+RUN_DIR="$HOME/brick_runs/joint85_c32_wd1e2" \
+RUN_NAME=joint85_c32_wd1e2 \
+WANDB_PROJECT=brick-by-brick \
+BASE_CHANNELS=32 \
+BLOCKS_PER_STAGE=2 \
+DROPOUT=0.1 \
+LR=0.0003 \
+WEIGHT_DECAY=0.01 \
+EPOCHS=100 \
+PATIENCE=10 \
+BATCH_SIZE=8 \
+SEED=42 \
+OCCUPANCY_WEIGHT=0.1 \
+JOINT_WEIGHT=1.0 \
+TYPE_AUX_WEIGHT=0.0 \
+EVAL_SPLIT=val \
+bash scripts/run_experiment.sh

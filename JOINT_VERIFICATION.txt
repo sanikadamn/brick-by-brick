@@ -1,0 +1,5 @@
+Every original archive entry verified unchanged in the delivered ZIP, including symlinks.
+New tests: 9 passed, 3 skipped (PyTorch unavailable).
+New Python source compilation and bash syntax checks passed.
+GPU training, neural smoke test and live W&B not executed.
+Correct vocabulary size: 85, not the previously suggested 93.

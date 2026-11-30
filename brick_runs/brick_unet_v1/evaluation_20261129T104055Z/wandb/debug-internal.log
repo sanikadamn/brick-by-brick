@@ -1,1 +1,17 @@
-run-20261129_104057-7esyog9b/logs/debug-internal.log
+{"time":"2026-11-29T10:40:57.947346075Z","level":"INFO","msg":"wandb-core"}
+{"time":"2026-11-29T10:40:57.947604091Z","level":"INFO","msg":"stream: starting","core version":"0.31.2"}
+{"time":"2026-11-29T10:40:57.947786096Z","level":"INFO","msg":"stream: created new stream","id":"7esyog9b"}
+{"time":"2026-11-29T10:40:57.947821147Z","level":"INFO","msg":"handler: started"}
+{"time":"2026-11-29T10:40:57.947899449Z","level":"INFO","msg":"stream: started"}
+{"time":"2026-11-29T10:40:57.947915829Z","level":"INFO","msg":"writer: started","stream_id":"7esyog9b"}
+{"time":"2026-11-29T10:40:57.94793287Z","level":"INFO","msg":"sender: started"}
+{"time":"2026-11-29T10:40:58.322976153Z","level":"INFO","msg":"filestream: sending request","total_files":1,"events_offset":0,"events_lines":1}
+{"time":"2026-11-29T10:40:58.467812328Z","level":"INFO","msg":"filestream: request sent","status":"200 OK"}
+{"time":"2026-11-29T10:41:07.799523559Z","level":"INFO","msg":"fileTransfer: Close: file transfer manager closed"}
+{"time":"2026-11-29T10:41:07.800293329Z","level":"INFO","msg":"filestream: sending request","total_files":3,"history_offset":0,"history_lines":2,"console_offset":0,"console_lines":341,"uploaded_len":8,"complete":true,"exit_code":0}
+{"time":"2026-11-29T10:41:07.918689852Z","level":"INFO","msg":"filestream: request sent","status":"200 OK"}
+{"time":"2026-11-29T10:41:07.91978351Z","level":"INFO","msg":"handler: operation stats","stats":{}}
+{"time":"2026-11-29T10:41:07.922295723Z","level":"INFO","msg":"stream: finishing up"}
+{"time":"2026-11-29T10:41:07.922307024Z","level":"INFO","msg":"handler: closed"}
+{"time":"2026-11-29T10:41:07.922321654Z","level":"INFO","msg":"sender: closed"}
+{"time":"2026-11-29T10:41:07.922325484Z","level":"INFO","msg":"stream: all finished"}
