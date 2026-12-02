@@ -1,0 +1,4 @@
+# Keep the CUDA-enabled torch installation from your AWS training environment.
+# torch>=2.3 is required separately; this file does not install/replace it.
+-r requirements-training.txt
+scipy>=1.10

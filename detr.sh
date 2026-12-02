@@ -1,0 +1,25 @@
+unset RESUME
+
+DATA_DIR=/opt/dlami/nvme/brick-by-brick/prepared_joint85 \
+RUN_DIR="$HOME/brick-by-brick/brick_runs/detr_c32_d128_v1" \
+RUN_NAME=detr_c32_d128_v1 \
+WANDB_PROJECT=brick-by-brick \
+BASE_CHANNELS=32 \
+HIDDEN_DIM=128 \
+DECODER_LAYERS=4 \
+HEADS=8 \
+NUM_QUERIES=0 \
+BATCH_SIZE=4 \
+EPOCHS=100 \
+PATIENCE=20 \
+LR=1e-4 \
+WEIGHT_DECAY=1e-3 \
+WARMUP_EPOCHS=5 \
+TYPE_WEIGHT=1.0 \
+ANCHOR_WEIGHT=2.0 \
+GEOMETRY_WEIGHT=1.0 \
+OVERLAP_WEIGHT=0.0 \
+COVERAGE_WEIGHT=0.0 \
+PRECISION=bf16 \
+EVAL_SPLIT=val \
+bash scripts/train_and_evaluate_detr.sh
