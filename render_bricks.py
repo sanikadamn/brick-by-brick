@@ -18,7 +18,7 @@ def camera(cells):
     center = [(lo + hi) / 2 for lo, hi in zip(lower, upper)]
     center[2] *= LAYER
     span = max(upper[0]-lower[0], upper[1]-lower[1], LAYER*(upper[2]-lower[2]))
-    azimuth, elevation = map(math.radians, (33, 24))
+    azimuth, elevation = map(math.radians, (303, 24))
     ca, sa = math.cos(azimuth), math.sin(azimuth)
     ce, se = math.cos(elevation), math.sin(elevation)
     distance = 3.4 * span
@@ -116,9 +116,18 @@ def render(bricks):
         y0, y1 = max(y, by + GAP), min(y + 1, ey - GAP)
         z0, z1 = z, z + 1 - GAP
         a, b, c, d = (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)
-        if x + 1 == ex:
+        # Draw every exposed vertical face.  The camera determines which
+        # faces are visible in this view; emitting all four also keeps the
+        # assembly complete when the camera angle changes.
+        if (x - 1, y, z) not in cells:
+            svg.append(polygon(project, ((x0, y0, z1), (x0, y1, z1),
+                                         (x0, y1, z0), (x0, y0, z0)), shade(color, .78)))
+        if (x + 1, y, z) not in cells:
             svg.append(polygon(project, (b, c, (x1, y1, z0), (x1, y0, z0)), shade(color, .69)))
-        if y + 1 == ey:
+        if (x, y - 1, z) not in cells:
+            svg.append(polygon(project, ((x0, y0, z1), (x1, y0, z1),
+                                         (x1, y0, z0), (x0, y0, z0)), shade(color, .82)))
+        if (x, y + 1, z) not in cells:
             svg.append(polygon(project, (c, d, (x0, y1, z0), (x1, y1, z0)), shade(color, .88)))
         svg.append(polygon(project, (a, b, c, d), shade(color, 1.04)))
         if (x, y, z + 1) not in cells:
