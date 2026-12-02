@@ -8,6 +8,25 @@ from pathlib import Path
 
 #COLORS = ('#ed6b57', '#efad43', '#508bc7', '#55a98e', '#da7850', '#9c7cc0')
 COLORS = ('#2c5282', '#3767a3', '#447ec4', '#508bc7', '#6da1d6', '#8eb8e3')
+# Eight colors from Paul Tol's muted qualitative (colorblind-friendly) scheme.
+# https://sronpersonalpages.nl/~pault/#sec:qualitative
+# Footprints are rotation-invariant; lighting changes shades, not base colors.
+SIZE_COLORS = {
+    (1, 1): '#CC6677',  # rose
+    (1, 2): '#DDCC77',  # sand
+    (1, 4): '#332288',  # indigo
+    (1, 6): '#117733',  # green
+    (2, 2): '#88CCEE',  # cyan
+    (2, 4): '#882255',  # wine
+    (2, 6): '#44AA99',  # teal
+    (1, 8): '#999933',  # olive
+}
+
+
+def size_color(size_x, size_y):
+    return SIZE_COLORS[tuple(sorted((size_x, size_y)))]
+
+
 GAP = 0.025
 LAYER = 1.2
 
@@ -64,7 +83,9 @@ def stud(project, x, y, z, color):
     return sides
 
 
-def render(bricks):
+def render(bricks, color_by="position"):
+    if color_by not in ("position", "size"):
+        raise ValueError("color_by must be position or size")
     if not bricks:
         raise ValueError('The brick list is empty.')
 
@@ -77,7 +98,7 @@ def render(bricks):
         if sx == 0 or sy == 0 or brick.get('size_z', 1) != 1:
             raise ValueError(f'Brick {index} needs a positive footprint and height of one layer.')
 
-        color = COLORS[(x + 2 * y + 3 * z) % len(COLORS)]
+        color = size_color(sx, sy) if color_by == 'size' else COLORS[(x + 2 * y + 3 * z) % len(COLORS)]
         for row in range(y, y + sy):
             for col in range(x, x + sx):
                 cell = (col, row, z)
@@ -101,7 +122,7 @@ def render(bricks):
         '<stop offset=".66" stop-color="#f6f4ef"/><stop offset="1" stop-color="#e8e5df"/></linearGradient>',
         '<filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>',
     ]
-    for color in COLORS:
+    for color in dict.fromkeys(SIZE_COLORS.values() if color_by == 'size' else COLORS):
         svg.append(f'<linearGradient id="top{color[1:]}" x2=".4" y2="1">'
                    f'<stop stop-color="{shade(color, 1.19)}"/><stop offset="1" stop-color="{color}"/></linearGradient>')
     svg.extend(['</defs>', f'<rect x="{left}" y="{top}" width="{width}" height="{height}" fill="url(#studio)"/>',
@@ -140,9 +161,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('bricks', type=Path, help='Path to decoded bricks.json')
     parser.add_argument('--out', type=Path, required=True, help='Output SVG path')
+    parser.add_argument('--color-by', choices=('position', 'size'), default='position',
+                        help='Use size to match the shared brick-type legend')
     args = parser.parse_args()
     try:
-        drawing = render(json.loads(args.bricks.read_text(encoding='utf-8')))
+        drawing = render(json.loads(args.bricks.read_text(encoding='utf-8')), color_by=args.color_by)
     except (KeyError, TypeError, ValueError) as error:
         parser.error(str(error))
     args.out.write_text(drawing, encoding='utf-8')
