@@ -45,34 +45,91 @@ def depth_preview(depths, masks, out):
     plt.close(fig)
 
 
+#def geometry_previews(mesh, occupancy, out):
+#    from mpl_toolkits.mplot3d.art3d import Poly3DCollection
+#
+#    volume = occupancy[0].transpose(2, 1, 0).astype(bool)
+#    edges = np.indices(tuple(np.array(volume.shape) + 1)) * BRICK_MM[:, None, None, None]
+#    limits = np.array(volume.shape) * BRICK_MM
+#    for name in ("mesh", "voxels"):
+#        fig = plt.figure(figsize=(7, 6))
+#        ax = fig.add_subplot(projection="3d")
+#        if name == "mesh":
+#            # Use all exported triangles; plot_trisurf can retriangulate over holes.
+#            faces = Poly3DCollection(mesh.triangles, facecolors="#5696ac", shade=True,
+#                                     linewidths=0, antialiased=False)
+#            ax.add_collection3d(faces)
+#        else:
+#            # Give every occupied cell a visible boundary, like the brick-grid input.
+#            ax.voxels(*edges, volume, facecolors="#70a9b8", edgecolor="#244653", linewidth=0.7)
+#        ax.set(xlim=(0, limits[0]), ylim=(0, limits[1]), zlim=(0, limits[2]),
+#               xlabel="X (mm)", ylabel="Y (mm)", zlabel="Z (mm)")
+#        ax.set_box_aspect(limits)
+#        ax.view_init(elev=23, azim=-60)
+#        if name == "voxels":
+#            ax.set(xlim=(0, limits[0]), ylim=(0, limits[1]), zlim=(0, limits[2]))
+#            ax.set_box_aspect((1, 1, 1))
+#            ax.view_init(elev=25, azim=-55)
+#        fig.savefig(out / f"{name}.png", dpi=140, bbox_inches="tight")
+#        plt.close(fig)
+
 def geometry_previews(mesh, occupancy, out):
     from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 
-    volume = occupancy[0].transpose(2, 1, 0).astype(bool)
-    edges = np.indices(tuple(np.array(volume.shape) + 1)) * BRICK_MM[:, None, None, None]
-    limits = np.array(volume.shape) * BRICK_MM
+    # occupancy[0] is (X, Y, Z); transpose to (Z, Y, X) for ax.voxels, matching the standalone script.
+    raw_voxels = occupancy[0].astype(bool)
+    voxels = np.transpose(raw_voxels, (2, 1, 0))
+    nx, ny, nz = voxels.shape
+    dx, dy, dz = np.asarray(BRICK_MM, dtype=float).flatten()
+
+    # Physical coordinate grids for voxel corners (N + 1 along each axis)
+    gx, gy, gz = np.meshgrid(
+        np.arange(nx + 1) * dx,
+        np.arange(ny + 1) * dy,
+        np.arange(nz + 1) * dz,
+        indexing="ij",
+    )
+
     for name in ("mesh", "voxels"):
-        fig = plt.figure(figsize=(7, 6))
-        ax = fig.add_subplot(projection="3d")
+        fig = plt.figure(figsize=(8, 8))
+        ax = fig.add_subplot(111, projection="3d")
         if name == "mesh":
             # Use all exported triangles; plot_trisurf can retriangulate over holes.
-            faces = Poly3DCollection(mesh.triangles, facecolors="#5696ac", shade=True,
-                                     linewidths=0, antialiased=False)
+            faces = Poly3DCollection(
+                mesh.triangles,
+                facecolors="#5696ac",
+                shade=True,
+                linewidths=0,
+                antialiased=False,
+            )
             ax.add_collection3d(faces)
+            ax.set_box_aspect((nx * dx, ny * dy, nz * dz))
+            ax.view_init(elev=23, azim=-60)
         else:
-            # Give every occupied cell a visible boundary, like the brick-grid input.
-            ax.voxels(*edges, volume, facecolors="#70a9b8", edgecolor="#244653", linewidth=0.7)
-        ax.set(xlim=(0, limits[0]), ylim=(0, limits[1]), zlim=(0, limits[2]),
-               xlabel="X (mm)", ylabel="Y (mm)", zlabel="Z (mm)")
-        ax.set_box_aspect(limits)
-        ax.view_init(elev=23, azim=-60)
-        if name == "voxels":
-            ax.set(xlim=(0, limits[0]), ylim=(0, limits[1]), zlim=(0, limits[2]))
-            ax.set_box_aspect((1, 1, 1))
-            ax.view_init(elev=25, azim=-55)
-        fig.savefig(out / f"{name}.png", dpi=140, bbox_inches="tight")
-        plt.close(fig)
+            ax.voxels(
+                gx,
+                gy,
+                gz,
+                voxels,
+                facecolors="cornflowerblue",
+                edgecolor="k",
+                linewidth=0.3,
+                alpha=0.9,
+            )
+            ax.set_box_aspect((nx * dx, ny * dy, nz * dz))
+            # azim=-45 puts X on the lower-left axis and Y on the lower-right axis
+            ax.view_init(elev=25, azim=-45)
 
+        ax.set(
+            xlim=(0, nx * dx),
+            ylim=(0, ny * dy),
+            zlim=(0, nz * dz),
+            xlabel="X (mm)",
+            ylabel="Y (mm)",
+            zlabel="Z (mm)",
+        )
+        fig.savefig(out / f"{name}.png", dpi=300, bbox_inches="tight")
+        plt.close(fig)
 
 def gallery(out, model_label):
     images = [
@@ -100,7 +157,7 @@ def main():
     parser.add_argument("--out", required=True, type=Path, help="New run directory")
     parser.add_argument("--masks", type=Path, help="Optional foreground masks named by photo stem")
     parser.add_argument("--vggt-checkpoint", default="facebook/VGGT-1B")
-    parser.add_argument("--brick-model", choices=("detr", "joint85"), default="detr")
+    parser.add_argument("--brick-model", choices=("detr", "joint85"), default="joint85")
     parser.add_argument("--brick-checkpoint", "--checkpoint", type=Path,
                         help="Override the selected brick model's default inference checkpoint")
     parser.add_argument("--brick-python", default=sys.executable, help="Python with brick model dependencies")
