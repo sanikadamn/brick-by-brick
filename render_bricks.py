@@ -8,36 +8,39 @@ from pathlib import Path
 
 #COLORS = ('#ed6b57', '#efad43', '#508bc7', '#55a98e', '#da7850', '#9c7cc0')
 # COLORS = ('#2c5282', '#3767a3', '#447ec4', '#508bc7', '#6da1d6', '#8eb8e3')
-# The original six blues plus a darker and a lighter shade, one per footprint.
+# Eight colors from Paul Tol's muted qualitative (colorblind-friendly) scheme.
+# https://sronpersonalpages.nl/~pault/#sec:qualitative
+# Footprints are rotation-invariant; lighting changes shades, not base colors.
 SIZE_COLORS = {
-    (1, 1): '#203d61',
-    (1, 2): '#2c5282',
-    (1, 4): '#3767a3',
-    (1, 6): '#447ec4',
-    (2, 2): '#508bc7',
-    (2, 4): '#6da1d6',
-    (2, 6): '#8eb8e3',
-    (1, 8): '#b0d1ef',
+    (1, 1): '#CC6677',  # rose
+    (1, 2): '#DDCC77',  # sand
+    (1, 4): '#332288',  # indigo
+    (1, 6): '#117733',  # green
+    (2, 2): '#88CCEE',  # cyan
+    (2, 4): '#882255',  # wine
+    (2, 6): '#44AA99',  # teal
+    (1, 8): '#999933',  # olive
 }
 
 
-# COLORS = tuple(SIZE_COLORS.values())
+COLORS = tuple(SIZE_COLORS.values())
 
 def size_color(size_x, size_y):
     return SIZE_COLORS[tuple(sorted((size_x, size_y)))]
 
 
-GAP = 0.025
+# Neighboring occupied cells meet without artificial spacing in the render.
+GAP = 0.0
 LAYER = 1.2
 
 
-def camera(cells):
+def camera(cells, azimuth=33, elevation=24):
     lower = [min(cell[i] for cell in cells) for i in range(3)]
     upper = [max(cell[i] for cell in cells) + 1 for i in range(3)]
     center = [(lo + hi) / 2 for lo, hi in zip(lower, upper)]
     center[2] *= LAYER
     span = max(upper[0]-lower[0], upper[1]-lower[1], LAYER*(upper[2]-lower[2]))
-    azimuth, elevation = map(math.radians, (303, 24))
+    azimuth, elevation = map(math.radians, (azimuth, elevation))
     ca, sa = math.cos(azimuth), math.sin(azimuth)
     ce, se = math.cos(elevation), math.sin(elevation)
     distance = 3.4 * span
@@ -61,7 +64,17 @@ def shade(color, factor):
 def polygon(project, points, fill):
     projected = (project(*point) for point in points)
     coordinates = ' '.join(f'{x:.2f},{y:.2f}' for x, y in projected)
-    return f'<polygon points="{coordinates}" fill="{fill}"/>'
+    # Cover antialiasing hairlines between touching cell polygons without
+    # changing the brick geometry. The stroke matches each face's fill.
+    return (f'<polygon points="{coordinates}" fill="{fill}" stroke="{fill}" '
+            'stroke-width="0.35" stroke-linejoin="round"/>')
+
+
+def visible_polygon(project, points, fill):
+    """Cull an outward-wound face after projection (SVG's Y axis points down)."""
+    a, b, c = [project(*point) for point in points[:3]]
+    area = (b[0]-a[0])*(c[1]-a[1]) - (b[1]-a[1])*(c[0]-a[0])
+    return polygon(project, points, fill) if area < 0 else ''
 
 
 def stud(project, x, y, z, color):
@@ -83,14 +96,17 @@ def stud(project, x, y, z, color):
     return sides
 
 
-def render(bricks, color_by="size"):
+def render(bricks, azimuth=33, elevation=24, color_by="size", allow_overlaps=False):
     if color_by not in ("position", "size"):
         raise ValueError("color_by must be position or size")
+    if not math.isfinite(azimuth) or not math.isfinite(elevation) or not 0 < elevation < 90:
+        raise ValueError('Use a finite azimuth and elevation between 0 and 90 degrees.')
     if not bricks:
         raise ValueError('The brick list is empty.')
 
     palette = tuple(SIZE_COLORS.values())
     cells = {}
+    draw_cells = []
     for index, brick in enumerate(bricks):
         x, y, z = (brick[f'anchor_{axis}'] for axis in 'xyz')
         sx, sy = (brick[f'size_{axis}'] for axis in 'xy')
@@ -103,11 +119,12 @@ def render(bricks, color_by="size"):
         for row in range(y, y + sy):
             for col in range(x, x + sx):
                 cell = (col, row, z)
-                if cell in cells:
+                if cell in cells and not allow_overlaps:
                     raise ValueError(f'Bricks overlap at {cell}. Use an overlap-free decoded list.')
                 cells[cell] = (x, y, x + sx, y + sy, color)
+                draw_cells.append((cell, cells[cell]))
 
-    project, depth = camera(cells)
+    project, depth = camera(cells, azimuth, elevation)
     floor = min(z for x, y, z in cells)
     bounds = [project(x+dx, y+dy, z+dz) for x, y, z in cells
               for dx in (0, 1) for dy in (0, 1) for dz in (0, 1.18)]
@@ -132,23 +149,19 @@ def render(bricks, color_by="size"):
         svg.append(polygon(project, [(x+dx+.18, y+dy-.16, floor)
                                      for dx, dy in ((0,0),(1,0),(1,1),(0,1))], '#493e35'))
     svg.append('</g>')
-    for x, y, z in sorted(cells, key=lambda cell: depth(*cell), reverse=True):
-        bx, by, ex, ey, color = cells[x, y, z]
+    for (x, y, z), (bx, by, ex, ey, color) in sorted(draw_cells, key=lambda item: depth(*item[0]), reverse=True):
         x0, x1 = max(x, bx + GAP), min(x + 1, ex - GAP)
         y0, y1 = max(y, by + GAP), min(y + 1, ey - GAP)
         z0, z1 = z, z + 1 - GAP
         a, b, c, d = (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)
-        # Draw perimeter walls even at seams. Paint the two far walls first.
-        if x == bx:
-            svg.append(polygon(project, ((x0, y0, z1), (x0, y1, z1),
-                                         (x0, y1, z0), (x0, y0, z0)), shade(color, .78)))
-        if y + 1 == ey:
-            svg.append(polygon(project, (c, d, (x0, y1, z0), (x1, y1, z0)), shade(color, .88)))
         if x + 1 == ex:
-            svg.append(polygon(project, (b, c, (x1, y1, z0), (x1, y0, z0)), shade(color, .69)))
+            svg.append(visible_polygon(project, (b, (x1, y0, z0), (x1, y1, z0), c), shade(color, .69)))
+        if x == bx:
+            svg.append(visible_polygon(project, (d, (x0, y1, z0), (x0, y0, z0), a), shade(color, .69)))
+        if y + 1 == ey:
+            svg.append(visible_polygon(project, (c, (x1, y1, z0), (x0, y1, z0), d), shade(color, .88)))
         if y == by:
-            svg.append(polygon(project, ((x0, y0, z1), (x1, y0, z1),
-                                         (x1, y0, z0), (x0, y0, z0)), shade(color, .82)))
+            svg.append(visible_polygon(project, (a, (x0, y0, z0), (x1, y0, z0), b), shade(color, .88)))
         svg.append(polygon(project, (a, b, c, d), shade(color, 1.04)))
         if (x, y, z + 1) not in cells:
             svg.extend(stud(project, x, y, z1, color))
@@ -160,11 +173,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('bricks', type=Path, help='Path to decoded bricks.json')
     parser.add_argument('--out', type=Path, required=True, help='Output SVG path')
-    parser.add_argument('--color-by', choices=('position', 'size'), default='size',
-                        help='Use size to match the shared brick-type legend')
+    parser.add_argument('--azimuth', type=float, default=33, help='Camera angle around Z, in degrees')
+    parser.add_argument('--elevation', type=float, default=24, help='Camera angle above horizontal, in degrees')
+    parser.add_argument('--color-by', choices=('position', 'size'), default='size')
     args = parser.parse_args()
     try:
-        drawing = render(json.loads(args.bricks.read_text(encoding='utf-8')), color_by=args.color_by)
+        drawing = render(json.loads(args.bricks.read_text(encoding='utf-8')), args.azimuth, args.elevation, args.color_by)
     except (KeyError, TypeError, ValueError) as error:
         parser.error(str(error))
     args.out.write_text(drawing, encoding='utf-8')
