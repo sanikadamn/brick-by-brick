@@ -7,7 +7,7 @@ from pathlib import Path
 
 
 #COLORS = ('#ed6b57', '#efad43', '#508bc7', '#55a98e', '#da7850', '#9c7cc0')
-COLORS = ('#2c5282', '#3767a3', '#447ec4', '#508bc7', '#6da1d6', '#8eb8e3')
+# COLORS = ('#2c5282', '#3767a3', '#447ec4', '#508bc7', '#6da1d6', '#8eb8e3')
 # Eight colors from Paul Tol's muted qualitative (colorblind-friendly) scheme.
 # https://sronpersonalpages.nl/~pault/#sec:qualitative
 # Footprints are rotation-invariant; lighting changes shades, not base colors.
@@ -22,6 +22,8 @@ SIZE_COLORS = {
     (1, 8): '#999933',  # olive
 }
 
+
+COLORS = tuple(SIZE_COLORS.values())
 
 def size_color(size_x, size_y):
     return SIZE_COLORS[tuple(sorted((size_x, size_y)))]
@@ -83,7 +85,7 @@ def stud(project, x, y, z, color):
     return sides
 
 
-def render(bricks, color_by="position"):
+def render(bricks, color_by="size"):
     if color_by not in ("position", "size"):
         raise ValueError("color_by must be position or size")
     if not bricks:
@@ -161,7 +163,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('bricks', type=Path, help='Path to decoded bricks.json')
     parser.add_argument('--out', type=Path, required=True, help='Output SVG path')
-    parser.add_argument('--color-by', choices=('position', 'size'), default='position',
+    parser.add_argument('--color-by', choices=('position', 'size'), default='size',
                         help='Use size to match the shared brick-type legend')
     args = parser.parse_args()
     try:
