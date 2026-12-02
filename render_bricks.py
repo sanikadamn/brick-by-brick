@@ -8,22 +8,20 @@ from pathlib import Path
 
 #COLORS = ('#ed6b57', '#efad43', '#508bc7', '#55a98e', '#da7850', '#9c7cc0')
 # COLORS = ('#2c5282', '#3767a3', '#447ec4', '#508bc7', '#6da1d6', '#8eb8e3')
-# Eight colors from Paul Tol's muted qualitative (colorblind-friendly) scheme.
-# https://sronpersonalpages.nl/~pault/#sec:qualitative
-# Footprints are rotation-invariant; lighting changes shades, not base colors.
+# The original six blues plus a darker and a lighter shade, one per footprint.
 SIZE_COLORS = {
-    (1, 1): '#CC6677',  # rose
-    (1, 2): '#DDCC77',  # sand
-    (1, 4): '#332288',  # indigo
-    (1, 6): '#117733',  # green
-    (2, 2): '#88CCEE',  # cyan
-    (2, 4): '#882255',  # wine
-    (2, 6): '#44AA99',  # teal
-    (1, 8): '#999933',  # olive
+    (1, 1): '#203d61',
+    (1, 2): '#2c5282',
+    (1, 4): '#3767a3',
+    (1, 6): '#447ec4',
+    (2, 2): '#508bc7',
+    (2, 4): '#6da1d6',
+    (2, 6): '#8eb8e3',
+    (1, 8): '#b0d1ef',
 }
 
 
-COLORS = tuple(SIZE_COLORS.values())
+# COLORS = tuple(SIZE_COLORS.values())
 
 def size_color(size_x, size_y):
     return SIZE_COLORS[tuple(sorted((size_x, size_y)))]
@@ -91,6 +89,7 @@ def render(bricks, color_by="size"):
     if not bricks:
         raise ValueError('The brick list is empty.')
 
+    palette = tuple(SIZE_COLORS.values())
     cells = {}
     for index, brick in enumerate(bricks):
         x, y, z = (brick[f'anchor_{axis}'] for axis in 'xyz')
@@ -100,7 +99,7 @@ def render(bricks, color_by="size"):
         if sx == 0 or sy == 0 or brick.get('size_z', 1) != 1:
             raise ValueError(f'Brick {index} needs a positive footprint and height of one layer.')
 
-        color = size_color(sx, sy) if color_by == 'size' else COLORS[(x + 2 * y + 3 * z) % len(COLORS)]
+        color = size_color(sx, sy) if color_by == 'size' else palette[(x + 2 * y + 3 * z) % len(palette)]
         for row in range(y, y + sy):
             for col in range(x, x + sx):
                 cell = (col, row, z)
@@ -124,7 +123,7 @@ def render(bricks, color_by="size"):
         '<stop offset=".66" stop-color="#f6f4ef"/><stop offset="1" stop-color="#e8e5df"/></linearGradient>',
         '<filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>',
     ]
-    for color in dict.fromkeys(SIZE_COLORS.values() if color_by == 'size' else COLORS):
+    for color in dict.fromkeys(palette):
         svg.append(f'<linearGradient id="top{color[1:]}" x2=".4" y2="1">'
                    f'<stop stop-color="{shade(color, 1.19)}"/><stop offset="1" stop-color="{color}"/></linearGradient>')
     svg.extend(['</defs>', f'<rect x="{left}" y="{top}" width="{width}" height="{height}" fill="url(#studio)"/>',
@@ -139,19 +138,17 @@ def render(bricks, color_by="size"):
         y0, y1 = max(y, by + GAP), min(y + 1, ey - GAP)
         z0, z1 = z, z + 1 - GAP
         a, b, c, d = (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)
-        # Draw every exposed vertical face.  The camera determines which
-        # faces are visible in this view; emitting all four also keeps the
-        # assembly complete when the camera angle changes.
-        if (x - 1, y, z) not in cells:
+        # Draw perimeter walls even at seams. Paint the two far walls first.
+        if x == bx:
             svg.append(polygon(project, ((x0, y0, z1), (x0, y1, z1),
                                          (x0, y1, z0), (x0, y0, z0)), shade(color, .78)))
-        if (x + 1, y, z) not in cells:
+        if y + 1 == ey:
+            svg.append(polygon(project, (c, d, (x0, y1, z0), (x1, y1, z0)), shade(color, .88)))
+        if x + 1 == ex:
             svg.append(polygon(project, (b, c, (x1, y1, z0), (x1, y0, z0)), shade(color, .69)))
-        if (x, y - 1, z) not in cells:
+        if y == by:
             svg.append(polygon(project, ((x0, y0, z1), (x1, y0, z1),
                                          (x1, y0, z0), (x0, y0, z0)), shade(color, .82)))
-        if (x, y + 1, z) not in cells:
-            svg.append(polygon(project, (c, d, (x0, y1, z0), (x1, y1, z0)), shade(color, .88)))
         svg.append(polygon(project, (a, b, c, d), shade(color, 1.04)))
         if (x, y, z + 1) not in cells:
             svg.extend(stud(project, x, y, z1, color))
