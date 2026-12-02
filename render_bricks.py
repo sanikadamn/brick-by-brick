@@ -6,7 +6,8 @@ import math
 from pathlib import Path
 
 
-COLORS = ('#ed6b57', '#efad43', '#508bc7', '#55a98e', '#da7850', '#9c7cc0')
+#COLORS = ('#ed6b57', '#efad43', '#508bc7', '#55a98e', '#da7850', '#9c7cc0')
+COLORS = ('#2c5282', '#3767a3', '#447ec4', '#508bc7', '#6da1d6', '#8eb8e3')
 GAP = 0.025
 LAYER = 1.2
 

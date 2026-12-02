@@ -14,7 +14,7 @@ def load_array(path,key):
         if key not in d:raise KeyError(f'{path} has keys {d.files}; choose --input-key/--reference-key explicitly')
         return d[key].copy()
 
-def inference(checkpoint,grid,model_grid,device_name,precision,threads):
+def inference(checkpoint,grid,model_grid,device_name,precision,threads,require_joint85=False):
     import torch
     from training_utils import resolve_device,autocast
     with Path(checkpoint).open('rb') as f:
@@ -22,6 +22,8 @@ def inference(checkpoint,grid,model_grid,device_name,precision,threads):
             raise ValueError('Checkpoint is a Git LFS pointer. Supply the real best.pt/last.pt from your training run.')
     cp=torch.load(checkpoint,map_location='cpu',weights_only=False)
     tag=cp.get('representation')
+    if require_joint85 and tag!='joint85_v1':
+        raise ValueError('Expected a Joint85 checkpoint for the selected brick model')
     if tag=='joint85_v1':
         from joint_model import JointBrickUNet as Net
     elif tag is None:
@@ -86,6 +88,7 @@ def main():
     source.add_argument('--data',type=Path,help='Prepared dataset directory; select split/index')
     source.add_argument('--saved-prediction',type=Path,help='Existing prediction_plots NPZ; audit without torch')
     p.add_argument('--checkpoint',type=Path)
+    p.add_argument('--require-joint85',action='store_true',help='Require a Joint85 checkpoint for inference')
     p.add_argument('--input-key',default='input')
     p.add_argument('--reference-key',default=None,help='Optional required occupancy key in same NPZ, e.g. occupancy')
     p.add_argument('--split',choices=['train','val','test'],default='test')
@@ -116,7 +119,7 @@ def main():
         meta=dict(representation='saved_dense_prediction',checkpoint=None)
     else:
         if not a.checkpoint:p.error('--checkpoint is required for model inference')
-        prob,types,offsets,meta=inference(a.checkpoint,grid,a.model_grid,a.device,a.precision,a.threads)
+        prob,types,offsets,meta=inference(a.checkpoint,grid,a.model_grid,a.device,a.precision,a.threads,a.require_joint85)
     bricks,decoding,invalid=decode_votes(prob,types,offsets,a.threshold,a.min_votes)
     summary,detail,arrays=audit_bricks(bricks,reference)
     meta.update(source=str(source_path.resolve()),structure_id=None if row is None else row['structure_id'],
