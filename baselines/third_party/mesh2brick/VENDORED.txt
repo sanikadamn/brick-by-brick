@@ -1,0 +1,16 @@
+Vendored copy of BrickGPT's mesh2brick package (shape-to-brick conversion).
+
+Source:  https://github.com/AvaLovelace1/BrickGPT  (subdirectory src/mesh2brick/src/mesh2brick)
+Commit:  9c53c7cb65f9de0df89562cc74b2d2e270fbcab4
+License: MIT, Copyright (c) 2025 Ava Pun. See LICENSE in this folder.
+Paper:   Pun et al., "Generating Physically Stable and Buildable Brick Structures from Text", ICCV 2025.
+
+Local modification (one file):
+  mesh2brick/__init__.py  The eager `from .mesh2brick import Mesh2Brick` is wrapped in
+                          try/except ImportError, so the voxel-to-brick code can be imported
+                          without open3d. Nothing else is changed.
+
+Not copied: upstream tests and their .obj/.txt fixtures, pyproject.toml, uv.lock.
+
+Used by ../../brickgpt.py, which calls mesh2brick.voxel2brick.Voxel2Brick on our
+occupancy grids. The physics stage of the algorithm needs a Gurobi licence; see that file.

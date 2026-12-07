@@ -1,0 +1,7 @@
+# Non-learned packing baselines (brickgpt.py, evaluate_packers.py). See README.md.
+numpy>=1.24,<2
+networkx>=3.0
+# Imported by the vendored BrickGPT code; a licence is only needed for --stage full.
+gurobipy>=11
+# joint85_* methods in evaluate_packers.py only.
+torch>=2.3
