@@ -1,3 +1,6 @@
 smoke_joint*
 brick_runs
 __pycache__*.pt
+__pycache__/
+.venv-bunny/
+artifacts/

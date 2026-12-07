@@ -1,5 +1,9 @@
 """Geometry regression checks for the optional photo-reconstruction environment."""
 import unittest
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
 
 import numpy as np
 
@@ -14,6 +18,22 @@ except ImportError:
 
 @unittest.skipIf(trimesh is None, "requires reconstruction dependencies")
 class ReconstructionTests(unittest.TestCase):
+
+    def test_mesh_cli_rotates_y_up_and_saves_model_input(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            mesh = trimesh.creation.box(extents=[7.8 * 8, 9.6 * 2, 7.8 * 4])
+            mesh.export(root / 'input.ply')
+            result = subprocess.run([sys.executable, str(Path(__file__).resolve().parents[1] / 'voxelize_mesh.py'),
+                                     '--mesh', str(root / 'input.ply'), '--up', 'y',
+                                     '--out', str(root / 'output')], capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            with np.load(root / 'output' / 'voxels.npz') as saved:
+                expected = np.zeros((1, 20, 20, 20), dtype=np.uint8)
+                expected[:, :5, 5:15, :] = 1
+                np.testing.assert_array_equal(saved['input'], expected)
+            self.assertTrue((root / 'output' / 'preparation.json').exists())
+
     def test_anisotropic_cells_and_ground_alignment(self):
         # A body eight studs wide, four deep, and two layers high scales to 20x10x5.
         mesh = trimesh.creation.box(extents=BRICK_MM * [8, 4, 2])

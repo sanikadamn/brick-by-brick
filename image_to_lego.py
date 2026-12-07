@@ -157,11 +157,11 @@ def main():
     parser.add_argument("--out", required=True, type=Path, help="New run directory")
     parser.add_argument("--masks", type=Path, help="Optional foreground masks named by photo stem")
     parser.add_argument("--vggt-checkpoint", default="facebook/VGGT-1B")
-    parser.add_argument("--brick-model", choices=("detr", "joint85"), default="joint85")
+    parser.add_argument("--brick-model", choices=("detr", "joint85", "unet"), default="joint85")
     parser.add_argument("--brick-checkpoint", "--checkpoint", type=Path,
                         help="Override the selected brick model's default inference checkpoint")
     parser.add_argument("--brick-python", default=sys.executable, help="Python with brick model dependencies")
-    parser.add_argument("--device", choices=("cuda", "cpu"), default="cuda")
+    parser.add_argument("--device", choices=("cuda", "cpu", "mps"), default="cuda")
     args = parser.parse_args()
     paths = sorted(p for p in args.images.iterdir() if p.is_file() and
                    p.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"})
@@ -172,6 +172,11 @@ def main():
         audit_script = "audit_checkpoint.py"
         audit_options = ["--require-joint85"]
         model_label = "Joint85"
+    elif args.brick_model == "unet":
+        default_run = "brick_unet_v1"
+        audit_script = "audit_checkpoint.py"
+        audit_options = []
+        model_label = "BrickUNet"
     else:
         default_run = "detr_c32_d128_v1"
         audit_script = "audit_detr.py"
@@ -195,7 +200,7 @@ def main():
     geometry_previews(mesh, occupancy, out)
 
     subprocess.run([args.brick_python, ROOT / audit_script, *audit_options, "--checkpoint", checkpoint,
-                    "--input", out / "voxels.npz", "--out", out / "raw", "--device", args.device],
+                    "--input", out / "voxels.npz", "--out", out / "raw", "--device", "cpu" if args.device == "mps" else args.device],
                    check=True)
     subprocess.run([args.brick_python, ROOT / "shrink_bricks.py", "--audit-dir", out / "raw",
                     "--out", out / "repaired"], check=True)

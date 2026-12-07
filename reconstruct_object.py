@@ -1,5 +1,7 @@
 """Reconstruct a centered object from upright photos and voxelize it for brick inference."""
 import argparse
+import json
+import time
 from contextlib import nullcontext
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -67,6 +69,8 @@ def predict(views, checkpoint, device):
     from vggt.models.vggt import VGGT
     from vggt.utils.pose_enc import pose_encoding_to_extri_intri
 
+    if device == 'mps' and not torch.backends.mps.is_available():
+        raise RuntimeError('Apple MPS is unavailable; use --device cpu or cuda.')
     model = VGGT.from_pretrained(checkpoint).to(device).eval()
     images = views[None].to(device)
     precision = nullcontext()
@@ -168,7 +172,8 @@ def main():
     p.add_argument("--out", type=Path, required=True, help="New output directory")
     p.add_argument("--masks", type=Path, help="Optional upright foreground PNGs named by photo stem")
     p.add_argument("--checkpoint", default="facebook/VGGT-1B")
-    p.add_argument("--device", choices=["cuda", "cpu"], default="cuda")
+    p.add_argument("--device", choices=["cuda", "cpu", "mps"], default="cuda")
+    p.add_argument("--save-geometry", type=Path, help="Save raw VGGT predictions before meshing for inspection/reuse")
     p.add_argument("--resolution", type=int, default=96, help="Fine reconstruction cells across longest extent")
     args = p.parse_args()
     paths = sorted(f for f in args.images.iterdir() if f.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"})
@@ -176,9 +181,22 @@ def main():
         p.error("Supply at least two photos and a reconstruction resolution from 32 to 192.")
     if args.out.exists():
         p.error("Choose a new output directory.")
+    if args.save_geometry and args.save_geometry.exists():
+        p.error('--save-geometry must be a new file.')
     views, masks = load_views(paths, args.masks)
+    print(f'Running VGGT on {len(paths)} views on {args.device}', flush=True)
+    started = time.perf_counter()
     geometry = predict(views, args.checkpoint, args.device)
+    inference_seconds = time.perf_counter() - started
+    if args.save_geometry:
+        args.save_geometry.parent.mkdir(parents=True, exist_ok=True)
+        np.savez_compressed(args.save_geometry, depth=geometry[0], confidence=geometry[1],
+                            extrinsics=geometry[2], intrinsics=geometry[3], masks=masks,
+                            image_paths=np.array([str(path) for path in paths]))
+    print('VGGT finished; reconstructing and voxelizing mesh', flush=True)
+    started = time.perf_counter()
     mesh, occupancy = fit_and_voxelize(reconstruct(*geometry, masks, args.resolution))
+    meshing_seconds = time.perf_counter() - started
     args.out.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=args.out.parent) as tmp:
         stage = Path(tmp) / "object"
@@ -186,6 +204,12 @@ def main():
         mesh.export(stage / "object.ply")
         np.savez_compressed(stage / "voxels.npz", input=occupancy, voxel_size_mm_xyz=BRICK_MM,
                             origin_mm_xyz=np.zeros(3))
+        (stage / 'reconstruction.json').write_text(json.dumps(dict(
+            images=[str(path.resolve()) for path in paths], checkpoint=args.checkpoint,
+            device=args.device, resolution=args.resolution, inference_seconds=inference_seconds,
+            meshing_seconds=meshing_seconds, occupied_cells=int(occupancy.sum()),
+            mesh_watertight=bool(mesh.is_watertight),
+            method='VGGT depth/cameras, silhouette and free-space carving, marching cubes'), indent=2))
         stage.rename(args.out)
     print(f"{len(paths)} views, {len(mesh.faces)} triangles, {occupancy.sum()} occupied cells in {args.out}")
 
