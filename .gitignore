@@ -1,6 +1,22 @@
-smoke_joint*
-brick_runs
-__pycache__*.pt
+# Python
 __pycache__/
-.venv-bunny/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv*/
+
+# Model checkpoints / weights
+*.pt
+ckpts/
+
+# Datasets (kept out of git; see ~/me/datasets)
+data/
+
+# Experiment outputs and run artifacts
 artifacts/
+brick_runs/
+brick_audits/
+runs/
+smoke_joint*

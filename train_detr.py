@@ -39,6 +39,8 @@ def parser():
     p.add_argument('--device', choices=['auto','cuda','cpu'], default='auto')
     p.add_argument('--precision', choices=['fp32','bf16','fp16'], default='bf16')
     p.add_argument('--resume', type=Path)
+    p.add_argument('--init-from', type=Path, default=None,
+                   help='Warm-start model weights only from this checkpoint (fresh optimizer/schedule/epoch plan)')
     p.add_argument('--wandb-project', default='brick-by-brick')
     p.add_argument('--wandb-entity', default=None)
     p.add_argument('--wandb-mode', choices=['online','offline','disabled'], default='online')
@@ -64,6 +66,7 @@ def main():
         if not cli.data: raise ValueError('--data is required for a new run')
         out = Path(cli.run_dir or f'runs/{cli.run_name}').resolve()
         if out.exists() and any(out.iterdir()): raise FileExistsError('Use a new run directory or --resume last.pt')
+    init_from = cfg.pop('init_from', None)
     cfg.pop('resume', None); cfg['data'] = str(Path(cfg['data']).resolve()); cfg['run_dir'] = str(out)
     for key in ('epochs','batch_size','threads','base_channels','hidden_dim','decoder_layers','heads',
                 'blocks_per_stage','accumulation_steps','log_every','mask_chunk'):
@@ -84,6 +87,10 @@ def main():
     model_config = {k: cfg[k] for k in MODEL_KEYS}
     loss_config = {k: cfg[k] for k in LOSS_KEYS}
     model = BrickDETR(**model_config).to(device)
+    if init_from and not cp:
+        w = torch.load(init_from, map_location='cpu', weights_only=False)
+        model.load_state_dict(w['model'])
+        print(f'Warm-started model weights from {init_from} (fresh optimizer/schedule/epoch plan)', flush=True)
     criterion = BrickSetLoss(**loss_config).to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=cfg['lr'], weight_decay=cfg['weight_decay'])
     def lr_multiplier(epoch):

@@ -61,12 +61,16 @@ def sequential(bricks):
     return [dict(b, id=i) for i, b in enumerate(bricks)]
 
 
-def shrink_bricks(bricks, priority='votes', anchor_mode='contained', on_unfit='drop'):
+def shrink_bricks(bricks, priority='votes', anchor_mode='contained', on_unfit='drop', fill=False):
     """One contained supported replacement per input brick, or an explicit drop.
 
     Earlier accepted bricks are fixed. Maximize retained area for the current
     brick, then minimize anchor displacement. This is greedy, not a global
     packing optimizer. No reference labels are used to choose replacements.
+
+    fill=True keeps placing contained pieces of the same source brick, largest
+    first, until none of its cells is free. The union of the bricks is then
+    preserved exactly: the repair removes overlaps without opening gaps.
     """
     if priority not in ('votes', 'largest', 'input') or anchor_mode not in ('contained', 'fixed') or on_unfit not in ('drop', 'error'):
         raise ValueError('Invalid priority, anchor_mode or on_unfit')
@@ -96,14 +100,17 @@ def shrink_bricks(bricks, priority='votes', anchor_mode='contained', on_unfit='d
                 for x in xs:
                     # Prefer largest area, least displacement, then deterministic type/Y/X.
                     candidates.append((-(nx * ny), (x - ox) + (y - oy), tid, y, x))
-        chosen = None
-        for _, _, tid, y, x in sorted(candidates):
-            nx, ny = FOOTPRINTS[tid]
-            b = dict(type_id=tid, size_x=nx, size_y=ny, size_z=1,
-                     anchor_x=x, anchor_y=y, anchor_z=z)
-            if not occupied[region(b)].any():
-                chosen = b
-                break
+        candidates.sort()
+
+        def first_free():
+            for _, _, tid, y, x in candidates:
+                nx, ny = FOOTPRINTS[tid]
+                b = dict(type_id=tid, size_x=nx, size_y=ny, size_z=1,
+                         anchor_x=x, anchor_y=y, anchor_z=z)
+                if not occupied[region(b)].any():
+                    return b
+
+        chosen = first_free()
         change = dict(source_index=index, source_id=old['id'], processing_rank=rank,
                       before=geometry(old))
         if chosen is None:
@@ -127,6 +134,15 @@ def shrink_bricks(bricks, priority='votes', anchor_mode='contained', on_unfit='d
             change.update(action=chosen['repair_action'], output_id=chosen['id'],
                           after=geometry(chosen),
                           removed_brick_voxels=sx * sy - chosen['size_x'] * chosen['size_y'])
+            if fill:
+                # The cells this brick still owns are tiled by further pieces of it.
+                change['filled_output_ids'] = []
+                while (piece := first_free()) is not None:
+                    piece.update(id=len(output), source_id=old['id'], repair_action='filled')
+                    occupied[region(piece)] = True
+                    output.append(piece)
+                    change['filled_output_ids'].append(piece['id'])
+                    change['removed_brick_voxels'] -= piece['size_x'] * piece['size_y']
         changes.append(change)
     return output, sorted(changes, key=lambda c: c['source_index'])
 
@@ -173,6 +189,7 @@ def main():
     p.add_argument('--priority', choices=['votes', 'largest', 'input'], default='votes')
     p.add_argument('--anchor-mode', choices=['contained', 'fixed'], default='contained')
     p.add_argument('--on-unfit', choices=['drop', 'error'], default='drop')
+    p.add_argument('--fill', action='store_true', help='Tile the cells a shrunk brick still owns, so no gap opens')
     p.add_argument('--no-plot', action='store_true')
     a = p.parse_args()
     if a.out.exists() and (not a.out.is_dir() or any(a.out.iterdir())):
@@ -191,14 +208,15 @@ def main():
         reference = before_arrays['assembled_occupancy'].copy()
         reference_source = 'original brick union (no external target supplied)'
     before, before_details, before_arrays = audit_bricks(sequential(original), reference)
-    repaired, changes = shrink_bricks(original, a.priority, a.anchor_mode, a.on_unfit)
+    repaired, changes = shrink_bricks(original, a.priority, a.anchor_mode, a.on_unfit, a.fill)
     after, after_details, after_arrays = audit_bricks(repaired, reference)
     lost = before_arrays['assembled_occupancy'] & ~after_arrays['assembled_occupancy']
     gained = after_arrays['assembled_occupancy'] & ~before_arrays['assembled_occupancy']
     if after['overlap_voxel_count'] or gained.any():
         raise RuntimeError('Internal error: repair violated nonoverlap/containment invariant')
     counts = Counter(c['action'] for c in changes)
-    repair = dict(priority=a.priority, anchor_mode=a.anchor_mode, on_unfit=a.on_unfit,
+    repair = dict(priority=a.priority, anchor_mode=a.anchor_mode, on_unfit=a.on_unfit, fill=a.fill,
+                  filled_pieces=sum(len(c.get('filled_output_ids', ())) for c in changes),
                   unchanged_bricks=counts['unchanged'], shrunk_bricks=counts['shrunk'],
                   dropped_bricks=counts['dropped'], lost_union_voxels=int(lost.sum()),
                   newly_missing_required_voxels=int((lost & reference).sum()),
