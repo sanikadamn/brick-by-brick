@@ -7,6 +7,9 @@ build/
 dist/
 .venv*/
 
+# Editor / IDE
+.vscode/
+
 # Model checkpoints / weights
 *.pt
 ckpts/
