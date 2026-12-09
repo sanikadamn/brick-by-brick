@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Brick by Brick</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Brick by Brick: Learning to Build 3D LEGO Models from Images. The Stanford bunny assembled brick by brick by our Joint85 model.">
+<meta property="og:title" content="Brick by Brick: Learning to Build 3D LEGO Models from Images">
+<meta property="og:description" content="The Stanford bunny reconstructed by our Joint85 model and replayed in grounded build order.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sanikadamn.github.io/brick-by-brick/">
+<meta property="og:image" content="https://sanikadamn.github.io/brick-by-brick/assets/bunny_poster.png">
+<meta property="og:image:width" content="480">
+<meta property="og:image:height" content="510">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  /* Layout: one centred column; the 480 x 510 animated figure is the hero, then the abstract.
+     The figure itself always keeps the GIF's white matplotlib look; only the page around it follows the theme. */
+  @font-face {
+    /* matplotlib's default font, subset to the glyphs the overlay uses (digits, "/", "×") */
+    font-family: "DejaVu Sans Overlay";
+    src: url("data:font/woff;base64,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") format("woff");
+    font-display: block;
+  }
+  :root {
+    --bg: #ffffff;
+    --ink: #15314f;
+    --muted: #5a6b7c;
+    --line: #dbe3ec;
+    --chip: #f3f6fa;
+    --btn-bg: #15314f;
+    --btn-bg-hover: #22476f;
+    --btn-fg: #ffffff;
+    --focus: #2b7bd6;
+    /* inside the figure: fixed matplotlib colours from scripts/bunny_build_gif.py */
+    --fig-bg: #ffffff;
+    --fig-ink: #15314f;
+    --fig-muted: #5d6f80;
+    --fig-bar-bg: #dbe3ec;
+    --fig-bar-fg: #2b7bd6;
+    --fig-radius: 0px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0c1622; --ink: #e2ebf4; --muted: #9fb2c5; --line: #26384b; --chip: #142334;
+      --btn-bg: #e2ebf4; --btn-bg-hover: #c9d8e7; --btn-fg: #0c1622; --focus: #6fb0d7; --fig-radius: 14px;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0c1622; --ink: #e2ebf4; --muted: #9fb2c5; --line: #26384b; --chip: #142334;
+    --btn-bg: #e2ebf4; --btn-bg-hover: #c9d8e7; --btn-fg: #0c1622; --focus: #6fb0d7; --fig-radius: 14px;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  main {
+    max-width: 760px; margin: 0 auto;
+    padding-block: 48px 64px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  header { text-align: center; }
+  .kicker { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+  h1 { font-size: clamp(30px, 6vw, 46px); line-height: 1.1; margin: 0; letter-spacing: -.01em; text-wrap: balance; }
+  .subtitle { font-size: clamp(17px, 2.6vw, 21px); color: var(--ink); opacity: .85; margin: 10px 0 18px; text-wrap: balance; }
+  .authors { font-size: 16px; margin: 0; }
+  .affil { font-size: 14px; color: var(--muted); margin: 2px 0 20px; }
+  .links { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 26px; }
+  .links a {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 7px 15px; border-radius: 999px;
+    background: var(--btn-bg); color: var(--btn-fg); text-decoration: none; font-size: 14px; font-weight: 500;
+  }
+  .links a:hover { background: var(--btn-bg-hover); }
+  .links svg { width: 16px; height: 16px; fill: currentColor; }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+  /* ---- the animated figure: same 480 x 510 layout as bunny_build.gif ---- */
+  .figure-wrap { display: flex; flex-direction: column; align-items: center; margin: 0; }
+  .figure {
+    position: relative;
+    width: min(100%, 520px);
+    max-width: 100%;
+    aspect-ratio: 480 / 510;
+    container-type: inline-size;
+    background: var(--fig-bg);
+    border-radius: var(--fig-radius);
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+    cursor: grab;
+  }
+  .figure:active { cursor: grabbing; }
+  .figure.fallback { touch-action: auto; cursor: default; }
+  .figure > img { width: 100%; height: 100%; display: block; }
+  /* the 3D axes rectangle of the matplotlib figure: [0, 0.11, 1, 0.82]; bricks are clipped to it */
+  .figure canvas { position: absolute; left: 0; top: 7%; width: 100% !important; height: 82% !important; display: block; }
+  .figure .ov { position: absolute; pointer-events: none; }
+  .figure .mpl-text { font-family: "DejaVu Sans Overlay", "DejaVu Sans", Verdana, "Helvetica Neue", Arial, sans-serif; line-height: 1; white-space: nowrap; }
+  .bar-bg { left: 16%; width: 68%; bottom: 9.5%; height: 1.2%; background: var(--fig-bar-bg); border-radius: .6cqw; overflow: hidden; }
+  .bar-fg { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--fig-bar-fg); border-radius: .6cqw; }
+  .count { left: 86%; bottom: 10%; transform: translateY(50%); font-size: max(10px, 2.17cqw); color: var(--fig-muted); font-variant-numeric: tabular-nums; }
+  .sw { bottom: 4.5%; width: 2.2%; height: 1.584%; border-radius: .4cqw; }
+  .lab { bottom: 5.248%; transform: translateY(50%); font-size: max(8.5px, 1.91cqw); color: var(--fig-ink); }
+
+  .controls { display: flex; gap: 8px; align-items: center; justify-content: center; margin-top: 8px; flex-wrap: wrap; }
+  .controls[hidden] { display: none; }
+  .controls button {
+    font: inherit; font-size: 13px; color: var(--ink);
+    background: var(--chip); border: 1px solid var(--line); border-radius: 999px;
+    padding: 5px 13px; cursor: pointer;
+  }
+  .controls button:hover { border-color: var(--muted); }
+  .controls button[hidden] { display: none; }
+  .hint { font-size: 12.5px; color: var(--muted); }
+  figcaption { max-width: 600px; margin: 14px auto 0; font-size: 14.5px; color: var(--muted); text-align: center; font-style: italic; }
+  figcaption strong { color: var(--ink); font-style: normal; }
+
+  section { margin-top: 44px; }
+  h2 { font-size: 21px; margin: 0 0 10px; }
+  section p { margin: 0 0 12px; font-size: 16px; }
+  .pipeline { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 14px; }
+  .step { background: var(--chip); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font-size: 14px; min-width: 0; }
+  .step b { display: block; font-size: 15px; margin-bottom: 2px; }
+  footer { margin-top: 52px; text-align: center; font-size: 13px; color: var(--muted); }
+
+  /* capture mode (?capture=N): only the figure, at the GIF's native 480 x 510 size and exact type sizes */
+  body.capture main { padding: 0; max-width: none; margin: 0; }
+  body.capture header, body.capture .controls, body.capture figcaption, body.capture section, body.capture footer { display: none; }
+  body.capture .figure-wrap { align-items: flex-start; }
+  body.capture .figure { width: 480px; border-radius: 0; }
+  body.capture .count { font-size: 2.17cqw; }
+  body.capture .lab { font-size: 1.91cqw; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="kicker">16-825 Learning for 3D Vision · Carnegie Mellon University</p>
+    <h1>Brick by Brick</h1>
+    <p class="subtitle">Learning to Build 3D LEGO Models from Images</p>
+    <p class="authors">Varun Balaji, Sanika Damle, Yannick Gibson</p>
+    <p class="affil">Carnegie Mellon University</p>
+    <div class="links">
+      <a href="https://github.com/sanikadamn/brick-by-brick">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        Code
+      </a>
+    </div>
+  </header>
+
+  <figure class="figure-wrap">
+    <div class="figure" id="fig" role="img" aria-label="Animation: the Stanford bunny assembled brick by brick, bricks falling into place layer by layer">
+      <noscript><img src="assets/bunny_build.gif" alt="Stanford bunny assembled brick by brick" style="width:100%;display:block"></noscript>
+    </div>
+    <div class="controls" hidden>
+      <button id="play" type="button">Pause</button>
+      <button id="replay" type="button">Replay</button>
+      <button id="reset" type="button" hidden>Reset view</button>
+      <span class="hint">Drag to orbit, pinch or ctrl + scroll to zoom</span>
+    </div>
+    <figcaption>The Stanford bunny reconstructed by our <strong>Joint85</strong> model (the joint dense U-Net that predicts occupancy, oriented brick type, and owning-brick anchor in one pass), then audit-repaired and replayed in grounded build order. Brick shade encodes footprint, from 1×1 (lightest) to 2×6 (darkest), in legend order.</figcaption>
+  </figure>
+
+  <section>
+    <h2>Abstract</h2>
+    <p>Turning photographs into a LEGO model requires reconstructing the object's geometry and assigning discrete bricks that cover it without overlap. We reconstruct a mesh from multiple views with a pretrained Visual Geometry Grounded Transformer (VGGT), voxelize the mesh, and compare three learned voxel-to-brick models. The models predict brick type and anchor independently, classify them jointly at each occupied voxel, or predict a set of bricks directly.</p>
+    <p>Across 3,011 validation structures, the joint classifier, Joint85, leaves 93 required voxels uncovered before repair, compared with 10,228 for the independent U-Net and 111,642 for the set predictor. After greedy repair, Joint85 has the fewest uncovered voxels (8,056) and the lowest brick-size composition error (1.81 percentage points). Non-learned packers cover the same grids exactly, and BrickGPT's shape-to-brick algorithm yields structures in which every brick is connected to the base in 93.8% of cases, compared with 39.2% for repaired Joint85. A real-image skull example shows how finer voxel grids preserve more visible detail while substantially increasing brick count.</p>
+    <div class="pipeline">
+      <div class="step"><b>1. Images</b>Multiple views of an object</div>
+      <div class="step"><b>2. Mesh</b>Depth and cameras from VGGT</div>
+      <div class="step"><b>3. Voxels</b>Binary grid in brick units</div>
+      <div class="step"><b>4. Bricks</b>Learned type and anchor per voxel</div>
+    </div>
+  </section>
+
+  <footer>Varun Balaji, Sanika Damle, Yannick Gibson · Carnegie Mellon University</footer>
+</main>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+const fig = document.getElementById('fig');
+const GIF_ALT = 'Stanford bunny assembled brick by brick';
+// If three.js cannot load (no import-map support, CDN blocked) or WebGL is unavailable, show the GIF instead.
+function showGif(reason) {
+  if (reason) console.warn('Showing the GIF instead of the 3D view:', reason);
+  const img = document.createElement('img');
+  img.src = 'assets/bunny_build.gif'; img.alt = GIF_ALT;
+  fig.replaceChildren(img);
+  fig.classList.add('fallback');
+}
+
+async function main() {
+let THREE, OrbitControls;
+try {
+  THREE = await import('three');
+  ({ OrbitControls } = await import('three/addons/controls/OrbitControls.js'));
+} catch (err) { return showGif(err); }
+
+/* Bricks of the audit-repaired Joint85 bunny (grounded subset of artifacts/bunny/bunny_packed.json),
+   already in build order: sorted by (anchor_z, anchor_y, anchor_x).
+   Each entry: [anchor_x, anchor_y, anchor_z, size_x, size_y]; every brick is one layer tall. */
+const BRICKS = [[6,8,0,6,2],[12,8,0,1,2],[6,10,0,6,1],[5,5,1,2,6],[7,7,1,6,2],[7,9,1,6,2],[10,3,2,2,6],[4,4,2,6,2],[12,4,2,2,6],[5,6,2,2,4],[7,6,2,2,6],[9,6,2,1,4],[10,9,2,2,1],[5,10,2,2,1],[9,10,2,6,2],[9,3,3,4,2],[13,3,3,1,2],[7,4,3,2,1],[5,5,3,6,1],[11,5,3,6,2],[5,6,3,6,2],[11,7,3,2,1],[13,7,3,6,2],[4,8,3,6,2],[10,8,3,2,6],[12,8,3,1,1],[12,9,3,6,2],[4,10,3,6,1],[7,11,3,1,2],[8,11,3,2,2],[12,11,3,4,2],[9,3,4,6,2],[7,4,4,2,1],[15,4,4,1,2],[4,5,4,2,6],[6,5,4,6,2],[12,5,4,2,1],[14,5,4,1,1],[16,5,4,1,1],[12,6,4,6,1],[6,7,4,6,2],[12,7,4,8,1],[12,8,4,2,2],[14,8,4,6,2],[6,9,4,2,2],[8,9,4,1,2],[9,9,4,2,6],[11,9,4,1,1],[11,10,4,6,2],[17,10,4,1,1],[5,11,4,4,1],[8,12,4,1,2],[11,12,4,4,2],[15,12,4,1,1],[11,2,5,2,6],[8,3,5,2,6],[10,3,5,1,6],[13,3,5,2,1],[6,4,5,2,2],[13,4,5,2,6],[15,4,5,1,1],[3,5,5,2,1],[5,5,5,1,1],[15,5,5,2,6],[2,6,5,6,2],[17,6,5,1,4],[18,7,5,2,2],[2,8,5,6,2],[11,8,5,2,1],[8,9,5,2,1],[10,9,5,2,6],[12,9,5,1,2],[18,9,5,1,1],[3,10,5,6,2],[9,10,5,1,2],[13,10,5,2,1],[17,10,5,1,1],[12,11,5,4,2],[16,11,5,1,1],[7,12,5,2,1],[9,12,5,1,1],[8,13,5,2,1],[12,13,5,2,1],[14,13,5,1,1],[9,14,5,1,1],[10,2,6,2,6],[12,2,6,1,1],[8,3,6,1,1],[9,3,6,1,2],[12,3,6,2,6],[14,3,6,1,1],[3,4,6,6,2],[14,4,6,2,6],[9,5,6,1,1],[16,5,6,1,1],[2,6,6,2,6],[4,6,6,6,1],[16,6,6,2,1],[4,7,6,2,6],[6,7,6,2,6],[8,7,6,2,2],[16,7,6,2,4],[10,8,6,1,6],[11,8,6,1,1],[8,9,6,2,6],[11,9,6,2,6],[13,9,6,1,1],[13,10,6,2,4],[15,10,6,1,2],[16,11,6,1,1],[15,12,6,1,1],[10,14,6,1,1],[10,2,7,2,1],[8,3,7,1,2],[9,3,7,6,2],[3,4,7,4,1],[7,4,7,1,1],[15,4,7,1,1],[2,5,7,4,1],[6,5,7,1,1],[7,5,7,6,2],[13,5,7,2,6],[15,5,7,2,1],[1,6,7,6,2],[15,6,7,2,6],[17,6,7,1,4],[7,7,7,6,1],[1,8,7,6,1],[7,8,7,6,2],[1,9,7,6,2],[7,10,7,6,1],[17,10,7,1,1],[2,11,7,1,1],[3,11,7,2,1],[5,11,7,4,2],[9,11,7,2,4],[11,11,7,4,2],[4,12,7,1,1],[15,12,7,1,1],[8,13,7,1,1],[11,13,7,4,1],[11,14,7,1,1],[10,3,8,2,6],[12,3,8,2,1],[3,4,8,1,1],[4,4,8,4,1],[8,4,8,2,6],[12,4,8,2,6],[14,4,8,2,6],[2,5,8,6,2],[16,5,8,1,1],[1,6,8,1,1],[16,6,8,2,4],[1,7,8,2,4],[3,7,8,1,4],[4,7,8,2,1],[6,7,8,2,6],[4,8,8,2,4],[10,9,8,2,1],[8,10,8,2,2],[10,10,8,6,2],[16,10,8,1,2],[3,11,8,1,1],[5,12,8,1,1],[8,12,8,6,1],[14,12,8,1,1],[11,13,8,1,1],[2,4,9,2,6],[8,4,9,1,1],[9,4,9,4,2],[13,4,9,2,1],[1,5,9,1,4],[4,5,9,1,4],[5,5,9,4,1],[13,5,9,2,6],[15,5,9,1,1],[5,6,9,6,2],[11,6,9,2,2],[15,6,9,2,1],[15,7,9,2,4],[5,8,9,8,1],[1,9,9,1,1],[4,9,9,1,1],[5,9,9,2,1],[7,9,9,6,2],[2,10,9,1,1],[3,10,9,4,2],[7,11,9,1,1],[8,11,9,6,2],[14,11,9,2,1],[2,3,10,2,2],[0,5,10,6,2],[9,5,10,1,1],[10,5,10,2,6],[12,5,10,2,6],[14,5,10,1,1],[6,6,10,2,1],[8,6,10,2,6],[14,6,10,2,4],[0,7,10,6,2],[6,7,10,2,2],[1,9,10,1,1],[2,9,10,6,2],[14,10,10,2,1],[5,11,10,1,1],[6,11,10,2,1],[10,11,10,4,1],[1,3,11,2,1],[3,3,11,1,1],[1,4,11,4,2],[0,5,11,1,4],[5,5,11,1,1],[1,6,11,6,2],[11,6,11,2,4],[10,7,11,1,2],[13,7,11,1,1],[1,8,11,6,2],[7,8,11,1,1],[13,8,11,2,1],[10,9,11,1,1],[13,9,11,1,1],[2,10,11,4,1],[12,10,11,1,1],[1,4,12,2,1],[3,4,12,1,1],[1,5,12,4,2],[0,6,12,1,1],[5,6,12,1,1],[0,7,12,6,2],[1,9,12,1,1],[2,9,12,4,1],[2,10,12,2,1],[4,10,12,1,1],[1,5,13,1,4],[2,5,13,2,1],[4,5,13,1,1],[2,6,13,4,2],[0,7,13,1,1],[2,8,13,2,6],[4,8,13,2,6],[1,9,13,1,1],[5,8,14,1,1],[5,9,14,2,1],[2,10,14,2,1],[5,10,14,4,2],[2,11,14,2,4],[4,11,14,1,1],[4,12,14,1,2],[5,12,14,1,1],[6,9,15,2,2],[8,10,15,1,1],[7,11,15,1,1],[8,11,15,2,2],[2,13,15,2,1],[2,14,15,2,2],[8,10,16,1,2],[9,11,16,1,1],[9,12,16,2,1]];
+
+/* ---- constants mirrored from scripts/bunny_build_gif.py ---- */
+const STAGGER = 1, FALL = 14, FPS = 50, HOLD = Math.trunc(0.4 * FPS);
+const ELEV = 12, AZIM = -52;
+const SIZE_ORDER = [[1,1],[1,2],[1,4],[1,6],[1,8],[2,2],[2,4],[2,6]];
+// matplotlib Blues(0.32 + 0.60 * i / 7)
+const BLUES = ['#b0d2e7','#92c4de','#6fb0d7','#529dcc','#3888c1','#2171b5','#105ba4','#08458a'];
+// matplotlib voxel face shading (mpl_toolkits.mplot3d.art3d._shade_colors with the default
+// LightSource(azdeg=225, altdeg=19.4712), light direction L = (-2/3, -2/3, 1/3) in data coords):
+// factor = 0.65 + 0.35 * dot(outward normal, L)
+const SHADE = { px: 0.65 - 0.35 * 2 / 3, nx: 0.65 + 0.35 * 2 / 3, py: 0.65 - 0.35 * 2 / 3, ny: 0.65 + 0.35 * 2 / 3,
+                pz: 0.65 + 0.35 / 3, nz: 0.65 - 0.35 / 3 };
+// edgecolor=(0.08, 0.19, 0.31, 0.28) at linewidth 0.22 pt (0.31 px). Every visible edge is drawn twice here
+// (once per adjacent face) as a 1 px line, so 0.215 composites to 1 - 0.785^2 = 0.384, the edge alpha measured in the GIF.
+const EDGE_RGB = [0.08, 0.19, 0.31], EDGE_ALPHA = 0.215;
+
+const TOTAL = BRICKS.length;
+const DIM = 1 + Math.max(...BRICKS.map(([x, y, z, sx, sy]) => Math.max(x + sx, y + sy, z + 1)));
+const VIEW_Z = Math.max(...BRICKS.map(b => b[2])) + 2;
+const CEILING = VIEW_Z + Math.max(6, Math.floor(VIEW_Z / 2));
+const GRID_Z = CEILING + 2;
+const LAST = (TOTAL - 1) * STAGGER + FALL;
+const N_FRAMES = LAST + 1 + HOLD;
+
+const sizeIndex = ([, , , sx, sy]) => {
+  const a = Math.min(sx, sy), b = Math.max(sx, sy);
+  return SIZE_ORDER.findIndex(([p, q]) => p === a && q === b);
+};
+const COLOR_IDX = BRICKS.map(sizeIndex);
+const RGB = BLUES.map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255));
+const DZ_MAX = BRICKS.map(b => CEILING - b[2]);
+
+// Python's round(): half to even
+function pyRound(v) {
+  const r = Math.round(v);
+  return Math.abs(v % 1) === 0.5 ? 2 * Math.round(v / 2) : r;
+}
+
+/* ---- DOM: overlay progress bar + legend, positioned like the matplotlib figure ---- */
+const params = new URLSearchParams(location.search);
+const capRaw = parseInt(params.get('capture') || '0', 10);
+const captureFrame = params.has('capture') ? (Number.isFinite(capRaw) ? Math.max(0, Math.min(N_FRAMES - 1, capRaw)) : 0) : null;
+if (captureFrame !== null) document.body.classList.add('capture');
+
+const ov = (cls, css = {}) => { const d = document.createElement('div'); d.className = 'ov ' + cls; Object.assign(d.style, css); fig.appendChild(d); return d; };
+const barBg = ov('bar-bg');
+const barFg = document.createElement('div'); barFg.className = 'bar-fg'; barBg.appendChild(barFg);
+const count = ov('mpl-text count');
+SIZE_ORDER.forEach(([a, b], i) => {
+  const cx = 0.075 + i * (0.925 - 0.075) / SIZE_ORDER.length;
+  ov('sw', { left: (cx * 100) + '%', background: BLUES[i] });
+  ov('mpl-text lab', { left: ((cx + 0.022 + 0.006) * 100) + '%' }).textContent = `${a}×${b}`;
+});
+
+/* ---- three.js scene ---- */
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: captureFrame !== null });
+} catch (err) { return showGif(err); }
+renderer.outputColorSpace = THREE.LinearSRGBColorSpace;   // pass sRGB colors through untouched
+renderer.setClearColor(0xffffff, 1);
+fig.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+// matplotlib Axes3D at view_init(elev, azim): eye 10 normalized units from the box centre, where the box
+// diagonal is normalised to 1.8294640721620434 * 25/24; focal length 1. Rebuilt here with a narrow
+// perspective camera. Data (x, y, z) -> three (x, z, -y).
+const toThree = (x, y, z) => [x, z, -y];
+const CENTER = new THREE.Vector3(...toThree(DIM / 2, DIM / 2, VIEW_Z / 2));
+const boxDiag = Math.hypot(DIM, DIM, VIEW_Z);
+const EYE_DIST = 10 * boxDiag / (1.8294640721620434 * 25 / 24);
+const e = THREE.MathUtils.degToRad(ELEV), a = THREE.MathUtils.degToRad(AZIM);
+const EYE_DIR = new THREE.Vector3(...toThree(Math.cos(e) * Math.cos(a), Math.cos(e) * Math.sin(a), Math.sin(e)));
+// Pinhole fitted to matplotlib's own projection (ax.get_proj + transData) of this figure; matches it to
+// within 1e-10 px. The canvas covers only the 3D axes rectangle (480 x 418.2 px, top at 35.7 px), because
+// matplotlib clips the voxels to that box. FOCAL_PX: focal length in figure pixels; CX/CY: where the box
+// centre lands, in canvas pixels.
+const AX_W = 480, AX_H = 510 * 0.82;
+const FOCAL_PX = 2260.54054053, CX = 245.65135135, CY = 239.14864865 - 510 * 0.07;
+const FOV = 2 * THREE.MathUtils.radToDeg(Math.atan((AX_H / 2) / FOCAL_PX));
+const camera = new THREE.PerspectiveCamera(FOV, AX_W / AX_H, 1, EYE_DIST * 4);
+camera.setViewOffset(AX_W, AX_H, AX_W / 2 - CX, AX_H / 2 - CY, AX_W, AX_H);
+function homeCamera() {
+  camera.position.copy(CENTER).addScaledVector(EYE_DIR, EYE_DIST);
+  camera.up.set(0, 1, 0);
+  camera.lookAt(CENTER);
+  camera.zoom = 1;
+  camera.updateProjectionMatrix();
+}
+homeCamera();
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.copy(CENTER);
+controls.enablePan = false;
+controls.enableDamping = true;
+controls.dampingFactor = 0.12;
+controls.minDistance = EYE_DIST * 0.35;
+controls.maxDistance = EYE_DIST * 2.5;
+controls.enabled = captureFrame === null;
+controls.update();
+
+// geometry buffers sized for the worst case (every cell of every brick, all 6 faces exposed)
+const MAX_CELLS = BRICKS.reduce((s, b) => s + b[3] * b[4], 0);
+const MAX_FACES = MAX_CELLS * 6;
+const facePos = new Float32Array(MAX_FACES * 6 * 3), faceCol = new Float32Array(MAX_FACES * 6 * 3);
+const edgePos = new Float32Array(MAX_FACES * 8 * 3);
+const faceGeo = new THREE.BufferGeometry();
+faceGeo.setAttribute('position', new THREE.BufferAttribute(facePos, 3).setUsage(THREE.DynamicDrawUsage));
+faceGeo.setAttribute('color', new THREE.BufferAttribute(faceCol, 3).setUsage(THREE.DynamicDrawUsage));
+const edgeGeo = new THREE.BufferGeometry();
+edgeGeo.setAttribute('position', new THREE.BufferAttribute(edgePos, 3).setUsage(THREE.DynamicDrawUsage));
+const faceMat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide,
+  polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+const edgeMat = new THREE.LineBasicMaterial({ color: new THREE.Color(...EDGE_RGB), transparent: true,
+  opacity: EDGE_ALPHA, depthWrite: false });
+const faces = new THREE.Mesh(faceGeo, faceMat); faces.frustumCulled = false;
+const edges = new THREE.LineSegments(edgeGeo, edgeMat); edges.frustumCulled = false;
+scene.add(faces, edges);
+
+const grid = new Uint8Array(DIM * DIM * GRID_Z);            // 0 = empty, else colour index + 1
+const gi = (x, y, z) => x + DIM * (y + DIM * z);
+const filled = (x, y, z) => x >= 0 && y >= 0 && z >= 0 && x < DIM && y < DIM && z < GRID_Z && grid[gi(x, y, z)] !== 0;
+
+// the six faces of a unit cell: neighbour offset, shade factor, 4 corners (data coords, relative to cell origin)
+const FACES = [
+  [[ 1, 0, 0], SHADE.px, [[1,0,0],[1,1,0],[1,1,1],[1,0,1]]],
+  [[-1, 0, 0], SHADE.nx, [[0,0,0],[0,1,0],[0,1,1],[0,0,1]]],
+  [[ 0, 1, 0], SHADE.py, [[0,1,0],[1,1,0],[1,1,1],[0,1,1]]],
+  [[ 0,-1, 0], SHADE.ny, [[0,0,0],[1,0,0],[1,0,1],[0,0,1]]],
+  [[ 0, 0, 1], SHADE.pz, [[0,0,1],[1,0,1],[1,1,1],[0,1,1]]],
+  [[ 0, 0,-1], SHADE.nz, [[0,0,0],[1,0,0],[1,1,0],[0,1,0]]],
+];
+
+/* State of GIF frame t, exactly as the Python loop computes it. */
+function frameState(t) {
+  const tt = Math.min(t, LAST);
+  const dzs = [], visible = [];
+  for (let i = 0; i < TOTAL; i++) {
+    const el = tt - i * STAGGER;
+    if (el < 0) continue;
+    visible.push(i);
+    const p = Math.min(1.0, el / FALL);
+    dzs[i] = pyRound(DZ_MAX[i] * (1.0 - p * p));         // gravity ease-in, snapped to whole layers
+  }
+  return { dzs, visible, placed: visible.length };
+}
+
+let shownFrame = -1;
+function buildFrame(t) {
+  const { dzs, visible, placed } = frameState(t);
+  grid.fill(0);
+  const cells = [];
+  for (const i of visible) {
+    const [x0, y0, z0, sx, sy] = BRICKS[i];
+    const zz = z0 + dzs[i];
+    if (zz < 0 || zz >= GRID_Z) continue;
+    for (let dx = 0; dx < sx; dx++) for (let dy = 0; dy < sy; dy++) {
+      const k = gi(x0 + dx, y0 + dy, zz);
+      if (grid[k] === 0) cells.push([x0 + dx, y0 + dy, zz]);
+      grid[k] = COLOR_IDX[i] + 1;                          // later bricks overwrite, as in the Python loop
+    }
+  }
+  let f = 0, eg = 0;
+  for (const [x, y, z] of cells) {
+    const rgb = RGB[grid[gi(x, y, z)] - 1];
+    for (const [[nx, ny, nz], shade, corners] of FACES) {
+      if (filled(x + nx, y + ny, z + nz)) continue;
+      const v = corners.map(([cx, cy, cz]) => toThree(x + cx, y + cy, z + cz));
+      for (const idx of [0, 1, 2, 0, 2, 3]) {
+        facePos.set(v[idx], f * 3);
+        faceCol[f * 3] = rgb[0] * shade; faceCol[f * 3 + 1] = rgb[1] * shade; faceCol[f * 3 + 2] = rgb[2] * shade;
+        f++;
+      }
+      for (const [p, q] of [[0, 1], [1, 2], [2, 3], [3, 0]]) {
+        edgePos.set(v[p], eg * 3); eg++;
+        edgePos.set(v[q], eg * 3); eg++;
+      }
+    }
+  }
+  faceGeo.setDrawRange(0, f);
+  edgeGeo.setDrawRange(0, eg);
+  faceGeo.attributes.position.needsUpdate = true;
+  faceGeo.attributes.color.needsUpdate = true;
+  edgeGeo.attributes.position.needsUpdate = true;
+  barFg.style.width = (100 * placed / TOTAL) + '%';
+  count.textContent = `${placed}/${TOTAL}`;
+}
+
+function resize() {
+  const w = renderer.domElement.clientWidth, h = renderer.domElement.clientHeight;
+  renderer.setPixelRatio(captureFrame !== null ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(w, h, false);
+}
+new ResizeObserver(resize).observe(fig);
+resize();
+// follow device-pixel-ratio changes (browser zoom, moving the window to another display)
+function watchDpr() {
+  const mq = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+  mq.addEventListener('change', () => { resize(); watchDpr(); }, { once: true });
+}
+if (captureFrame === null) watchDpr();
+// a plain mouse wheel scrolls the page; pinch and ctrl/cmd + wheel still zoom the model
+fig.addEventListener('wheel', (ev) => { if (!ev.ctrlKey && !ev.metaKey) ev.stopPropagation(); }, { capture: true });
+
+/* ---- playback ---- */
+const playBtn = document.getElementById('play');
+const replayBtn = document.getElementById('replay');
+const resetBtn = document.getElementById('reset');
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let playing = captureFrame === null && !reduceMotion;
+let clockStart = performance.now();
+let pausedAt = reduceMotion ? N_FRAMES - 1 : 0;
+
+function currentFrame(now) {
+  if (captureFrame !== null) return captureFrame;
+  if (!playing) return pausedAt;
+  return Math.floor((now - clockStart) * FPS / 1000) % N_FRAMES;
+}
+function setPlaying(p) {
+  const now = performance.now();
+  if (p && !playing) clockStart = now - pausedAt * 1000 / FPS;
+  if (!p && playing) pausedAt = currentFrame(now);
+  playing = p;
+  playBtn.textContent = playing ? 'Pause' : 'Play';
+}
+playBtn.textContent = playing ? 'Pause' : 'Play';
+playBtn.addEventListener('click', () => setPlaying(!playing));
+replayBtn.addEventListener('click', () => { pausedAt = 0; clockStart = performance.now(); setPlaying(true); });
+resetBtn.addEventListener('click', () => {
+  // flush leftover orbit inertia first, otherwise damping keeps rotating the camera away from home
+  controls.enableDamping = false; controls.update(); controls.enableDamping = true;
+  homeCamera(); controls.target.copy(CENTER); controls.update();
+  resetBtn.hidden = true;
+});
+controls.addEventListener('start', () => { resetBtn.hidden = false; });
+fig.addEventListener('dblclick', () => resetBtn.click());
+
+function tick(now) {
+  const t = currentFrame(now);
+  if (t !== shownFrame) { buildFrame(t); shownFrame = t; }
+  controls.update();
+  renderer.render(scene, camera);
+  if (captureFrame !== null) { document.body.dataset.ready = '1'; return; }
+  requestAnimationFrame(tick);
+}
+document.querySelector('.controls').hidden = captureFrame !== null;
+if (captureFrame !== null) await document.fonts.load('10px "DejaVu Sans Overlay"', '0123456789/×');
+requestAnimationFrame(tick);
+}
+
+main().catch(err => showGif(err));
+</script>
+</body>
+</html>
