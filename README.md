@@ -1,7 +1,7 @@
 <p align="center">
-  <img src="docs/assets/bunny_build.gif" width="430" alt="Stanford bunny assembled brick by brick">
+  <img src="docs/assets/bunny_lego_orbit.gif" width="480" alt="Stanford bunny assembled from LEGO bricks while the camera orbits from behind to the front">
   <br>
-  <em>The Stanford bunny reconstructed by our <strong>Joint85</strong> model (the joint dense U-Net that predicts occupancy, oriented brick type, and owning-brick anchor in one pass), then audit-repaired and replayed in grounded build order. Brick shade encodes footprint, from 1×1 (lightest) to 2×6 (darkest), in legend order.</em>
+  <em>The Stanford bunny reconstructed by our <strong>Joint85</strong> model (the joint dense U-Net that predicts occupancy, oriented brick type, and owning-brick anchor in one pass), then audit-repaired and replayed in grounded build order as real-scale LEGO bricks. Brick shade encodes footprint, from 1×1 (lightest) to 2×6 (darkest), in legend order.</em>
   <br>
   <a href="https://sanikadamn.github.io/brick-by-brick/">Interactive version on the project page</a>
 </p>
