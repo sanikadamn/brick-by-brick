@@ -3,7 +3,7 @@
   <br>
   <em>The Stanford bunny reconstructed by our <strong>Joint85</strong> model (the joint dense U-Net that predicts occupancy, oriented brick type, and owning-brick anchor in one pass), then audit-repaired and replayed in grounded build order as real-scale LEGO bricks. Brick shade encodes footprint, from 1×1 (lightest) to 2×6 (darkest), in legend order.</em>
   <br>
-  <a href="https://sanikadamn.github.io/brick-by-brick/">Interactive version on the project page</a>
+  <a href="https://brick-by-brick-3d.vercel.app/">Interactive version on the project page</a>
 </p>
 
 # Brick by Brick
