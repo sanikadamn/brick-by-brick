@@ -14,11 +14,11 @@ import numpy as np
 import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from brick_audit import voxel_grid  # noqa: E402
-from compare_validation import predict_batch  # noqa: E402
-from detr_runtime import load_checkpoint as load_detr  # noqa: E402
-from shrink_bricks import shrink_bricks  # noqa: E402
-from training_utils import resolve_device  # noqa: E402
+from brickbybrick.common.brick_audit import voxel_grid  # noqa: E402
+from brickbybrick.viz.compare_validation import predict_batch  # noqa: E402
+from brickbybrick.detr.runtime import load_checkpoint as load_detr  # noqa: E402
+from brickbybrick.common.shrink_bricks import shrink_bricks  # noqa: E402
+from brickbybrick.common.training_utils import resolve_device  # noqa: E402
 
 
 def repair(bricks):

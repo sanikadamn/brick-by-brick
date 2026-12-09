@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "brickbybrick"
+version = "0.1.0"
+description = "Voxel-to-LEGO brick layout generation with constraint-aware structural losses (CMU 16-825)"
+readme = "README.md"
+requires-python = ">=3.10"
+
+# Runtime dependencies live in requirements/ (base.txt + task-specific files),
+# installed separately so the heavy ML stack is opt-in per task.
+
+[tool.setuptools.packages.find]
+include = ["brickbybrick*", "baselines*"]

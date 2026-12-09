@@ -27,7 +27,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))  # repo root: core.py and the other project modules
 sys.path.insert(0, str(HERE / 'third_party' / 'mesh2brick'))
 
-from core import TYPE_TO_ID  # noqa: E402
+from brickbybrick.core import TYPE_TO_ID  # noqa: E402
 
 STAGES = ('greedy', 'connectivity', 'full')
 

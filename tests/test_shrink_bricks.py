@@ -5,9 +5,9 @@ import sys
 import tempfile
 import unittest
 import numpy as np
-from core import FOOTPRINTS, TYPE_TO_ID
-from brick_audit import audit_bricks
-from shrink_bricks import shrink_bricks, validate_bricks, sequential
+from brickbybrick.core import FOOTPRINTS, TYPE_TO_ID
+from brickbybrick.common.brick_audit import audit_bricks
+from brickbybrick.common.shrink_bricks import shrink_bricks, validate_bricks, sequential
 
 
 def brick(i, sx, sy, x, y, z=0, votes=1):
@@ -119,17 +119,18 @@ class ShrinkTests(unittest.TestCase):
                         self.assertEqual(b['anchor_y'], old['anchor_y'])
 
     def test_cli_roundtrip_and_strict_no_partial_output(self):
-        script = Path(__file__).resolve().parents[1] / 'shrink_bricks.py'
+        repo = Path(__file__).resolve().parents[1]
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             src = root / 'bricks.json'
             src.write_text(json.dumps([brick(0, 1, 1, 0, 0), brick(1, 1, 1, 0, 0)]))
             out = root / 'strict'
-            command = [sys.executable, str(script), '--bricks', str(src), '--out', str(out), '--no-plot']
-            failed = subprocess.run(command + ['--on-unfit', 'error'], capture_output=True, text=True)
+            command = [sys.executable, '-m', 'brickbybrick.common.shrink_bricks',
+                       '--bricks', str(src), '--out', str(out), '--no-plot']
+            failed = subprocess.run(command + ['--on-unfit', 'error'], cwd=repo, capture_output=True, text=True)
             self.assertNotEqual(failed.returncode, 0)
             self.assertFalse(out.exists())
-            completed = subprocess.run(command, capture_output=True, text=True)
+            completed = subprocess.run(command, cwd=repo, capture_output=True, text=True)
             self.assertEqual(completed.returncode, 0, completed.stderr)
             report = json.loads((out / 'repair_report.json').read_text())
             self.assertEqual(report['after']['overlap_voxel_count'], 0)

@@ -14,8 +14,8 @@ NUM_QUERIES=0 WORKERS=0 THREADS=1 DEVICE="${DEVICE:-cpu}" PRECISION=fp32 \
 WANDB_MODE=disabled VISUALIZE_EVERY=0 SAVE_SAMPLES=0 WARMUP_EPOCHS=0 \
 RESUME= EVAL_SPLIT=val PYTHON_BIN="$python_bin" \
 bash scripts/train_and_evaluate_detr.sh
-"$python_bin" audit_detr.py --checkpoint "$smoke_dir/run/best.pt" \
+"$python_bin" -m brickbybrick.detr.audit --checkpoint "$smoke_dir/run/best.pt" \
   --data examples/synthetic_prepared --split val --index 0 \
   --out "$smoke_dir/audit" --device "${DEVICE:-cpu}" --precision fp32 --no-plot
-"$python_bin" shrink_bricks.py --audit-dir "$smoke_dir/audit" --out "$smoke_dir/repaired" --no-plot
+"$python_bin" -m brickbybrick.common.shrink_bricks --audit-dir "$smoke_dir/audit" --out "$smoke_dir/repaired" --no-plot
 printf 'Smoke test output: %s\n' "$smoke_dir"

@@ -27,7 +27,7 @@ sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE / 'third_party' / 'mesh2brick'))
 
 from baselines.brickgpt import _grid  # noqa: E402
-from core import TYPE_TO_ID  # noqa: E402
+from brickbybrick.core import TYPE_TO_ID  # noqa: E402
 
 METHODS = ('budget', 'restarts', 'repair', 'restarts_repair')
 

@@ -27,10 +27,10 @@ if [[ -n "${WANDB_ENTITY:-}" ]]; then args+=(--wandb-entity "$WANDB_ENTITY"); fi
 if [[ -n "${RESUME:-}" ]]; then args+=(--resume "$RESUME"); fi
 if [[ "${AUGMENT_XY:-0}" == 1 ]]; then args+=(--augment-xy); fi
 if [[ "${LOG_CHECKPOINT:-0}" == 1 ]]; then args+=(--log-checkpoint); fi
-"$PYTHON_BIN" train_detr.py "${args[@]}" "$@"
+"$PYTHON_BIN" -m brickbybrick.detr.train "${args[@]}" "$@"
 EVAL_SPLIT="${EVAL_SPLIT:-val}"
 EVAL_OUT="${EVAL_OUT:-$RUN_DIR/evaluation_${EVAL_SPLIT}_$(date -u +%Y%m%dT%H%M%SZ)}"
-"$PYTHON_BIN" evaluate_detr.py --checkpoint "$RUN_DIR/best.pt" --data "$DATA_DIR" \
+"$PYTHON_BIN" -m brickbybrick.detr.evaluate --checkpoint "$RUN_DIR/best.pt" --data "$DATA_DIR" \
   --split "$EVAL_SPLIT" --out "$EVAL_OUT" --batch-size "${BATCH_SIZE:-4}" \
   --workers "${WORKERS:-2}" --threads "${THREADS:-2}" --device "${DEVICE:-cuda}" \
   --precision "${PRECISION:-bf16}" --threshold "${THRESHOLD:-0.5}" \

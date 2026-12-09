@@ -21,7 +21,7 @@ class LaunchTests(unittest.TestCase):
             fake.write_text(f'#!{sys.executable}\n'+
                 'import os,sys,json\n'
                 'with open(os.environ["CALL_LOG"],"a") as f: f.write(json.dumps(sys.argv[1:])+"\\n")\n'
-                'if sys.argv[1]=="train.py" and os.environ.get("FAIL_TRAIN")=="1": sys.exit(7)\n')
+                'if sys.argv[1:3]==["-m","brickbybrick.voxel.train"] and os.environ.get("FAIL_TRAIN")=="1": sys.exit(7)\n')
             fake.chmod(0o755)
             env=os.environ.copy()
             for k in ('RESUME','RUN_DIR','EVAL_DIR','VALIDATE_DATA','LOG_CHECKPOINT'):
@@ -39,8 +39,8 @@ class LaunchTests(unittest.TestCase):
     def test_weights_paths_and_train_then_eval(self):
         r,calls,root=self.run_script()
         self.assertEqual(r.returncode,0,r.stderr)
-        commands=[c for c in calls if c[0]!='-c']
-        self.assertEqual([c[0] for c in commands],['train.py','evaluate.py'])
+        commands=[c for c in calls if c[0]=='-m']
+        self.assertEqual([c[1] for c in commands],['brickbybrick.voxel.train','brickbybrick.voxel.evaluate'])
         train,evaluate=commands
         for flag,value in [('--occupancy-weight','0.25'),('--type-weight','2'),
                            ('--anchor-weight','3'),('--data',root+'/data')]:
@@ -51,12 +51,12 @@ class LaunchTests(unittest.TestCase):
     def test_failure_prevents_evaluation(self):
         r,calls,_=self.run_script(fail=True)
         self.assertEqual(r.returncode,7)
-        self.assertFalse(any(c[0]=='evaluate.py' for c in calls))
+        self.assertFalse(any(c[:2]==['-m','brickbybrick.voxel.evaluate'] for c in calls))
 
     def test_resume_infers_checkpoint_directory(self):
         r,calls,root=self.run_script(resume=True)
         self.assertEqual(r.returncode,0,r.stderr)
-        train=next(c for c in calls if c[0]=='train.py')
+        train=next(c for c in calls if c[:2]==['-m','brickbybrick.voxel.train'])
         self.assertEqual(train[train.index('--resume')+1],root+'/saved/last.pt')
         self.assertEqual(train[train.index('--run-dir')+1],root+'/saved')
 

@@ -1,9 +1,9 @@
 import unittest
 import numpy as np
-from core import encode, FOOTPRINTS
-from detr_geometry import target_from_arrays, transform_xy, decode_queries, match_cost, set_metrics
-from brick_audit import audit_bricks
-from shrink_bricks import shrink_bricks
+from brickbybrick.core import encode, FOOTPRINTS
+from brickbybrick.detr.geometry import target_from_arrays, transform_xy, decode_queries, match_cost, set_metrics
+from brickbybrick.common.brick_audit import audit_bricks
+from brickbybrick.common.shrink_bricks import shrink_bricks
 
 
 class DetrGeometryTests(unittest.TestCase):

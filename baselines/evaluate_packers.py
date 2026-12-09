@@ -46,9 +46,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root
 
 from baselines.brickgpt import pack_brickgpt  # noqa: E402
 from baselines.enhanced import pack_enhanced  # noqa: E402
-from brick_audit import audit_bricks, decode_votes  # noqa: E402
-from core import TYPE_TO_ID  # noqa: E402
-from greedy_bricks import pack_bricks  # noqa: E402
+from brickbybrick.common.brick_audit import audit_bricks, decode_votes  # noqa: E402
+from brickbybrick.core import TYPE_TO_ID  # noqa: E402
+from brickbybrick.common.greedy_bricks import pack_bricks  # noqa: E402
 
 METHODS = ('reference', 'greedy', 'brickgpt_greedy', 'brickgpt_connectivity',
            'brickgpt_budget', 'brickgpt_restarts', 'brickgpt_repair', 'brickgpt_restarts_repair',
@@ -65,14 +65,14 @@ def init_worker(data, methods, checkpoint, seed, stability=False, refine_steps=2
                  refine_steps=refine_steps, mask_votes=mask_votes, fill_gaps=fill_gaps)
     if any(m.startswith('joint85') for m in methods):
         import torch
-        from joint_model import JointBrickUNet
+        from brickbybrick.joint.model import JointBrickUNet
         torch.set_num_threads(1)
         cp = torch.load(checkpoint, map_location='cpu', weights_only=False)
         model = JointBrickUNet(**cp['model_config']).eval()
         model.load_state_dict(cp['model'])
         STATE['model'] = model
         if mask_votes or any('refined' in m for m in methods):
-            from structural_losses import VoteGeometry
+            from brickbybrick.structural.losses import VoteGeometry
             STATE['geometry'] = VoteGeometry()
 
 
@@ -90,8 +90,8 @@ def joint85_raw(occ, refine_steps=0):
         t = pred['brick_type'][0].argmax(0).numpy()
         o = pred['anchor_offset'][0].numpy()
     if refine_steps or STATE['mask_votes']:
-        from joint_encoding import decode_joint
-        from structural_losses import masked_votes, refine_votes
+        from brickbybrick.joint.encoding import decode_joint
+        from brickbybrick.structural.losses import masked_votes, refine_votes
         shape = torch.from_numpy(occ[None] > 0)
         votes = pred['joint_logits'].clone()[:, :, :20, :20, :20]
         if refine_steps:
@@ -157,7 +157,7 @@ def summarise_stability(items):
 
 
 def evaluate_one(record):
-    from shrink_bricks import shrink_bricks
+    from brickbybrick.common.shrink_bricks import shrink_bricks
     with np.load(STATE['data'] / record['file']) as sample:
         occ = sample['occupancy'][0, :20, :20, :20].astype(np.uint8)
         target = sample['bricks']

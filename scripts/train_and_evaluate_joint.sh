@@ -23,7 +23,7 @@ if [[ "$DEVICE" == cuda ]]; then
     "$PYTHON_BIN" -c 'import torch; assert torch.cuda.is_available(), "Activate a CUDA-enabled PyTorch environment"'
 fi
 if [[ "${VALIDATE_DATA:-0}" == 1 ]]; then
-    "$PYTHON_BIN" validate_data.py --data "$DATA_DIR"
+    "$PYTHON_BIN" -m brickbybrick.voxel.validate_data --data "$DATA_DIR"
 fi
 
 args=(
@@ -46,10 +46,10 @@ args=(
 if [[ -n "${WANDB_ENTITY:-}" ]]; then args+=(--wandb-entity "$WANDB_ENTITY"); fi
 if [[ -n "${RESUME:-}" ]]; then args+=(--resume "$RESUME"); fi
 if [[ "${LOG_CHECKPOINT:-0}" == 1 ]]; then args+=(--log-checkpoint); fi
-"$PYTHON_BIN" train_joint.py "${args[@]}"
+"$PYTHON_BIN" -m brickbybrick.joint.train "${args[@]}"
 
 EVAL_DIR="${EVAL_DIR:-$RUN_DIR/evaluation_$(date -u +%Y%m%dT%H%M%SZ)}"
-"$PYTHON_BIN" evaluate_joint.py \
+"$PYTHON_BIN" -m brickbybrick.joint.evaluate \
     --checkpoint "$RUN_DIR/best.pt" --data "$DATA_DIR" --split "${EVAL_SPLIT:-val}" --out "$EVAL_DIR" \
     --device "$DEVICE" --precision "${PRECISION:-bf16}" \
     --batch-size "${EVAL_BATCH_SIZE:-${BATCH_SIZE:-8}}" \

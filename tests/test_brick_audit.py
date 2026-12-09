@@ -1,7 +1,7 @@
 import unittest
 import numpy as np
-from core import encode
-from brick_audit import decode_votes,audit_bricks,voxel_grid
+from brickbybrick.core import encode
+from brickbybrick.common.brick_audit import decode_votes,audit_bricks,voxel_grid
 
 def b(i,sx,sy,x,y,z):return dict(id=i,size_x=sx,size_y=sy,anchor_x=x,anchor_y=y,anchor_z=z)
 class AuditTests(unittest.TestCase):

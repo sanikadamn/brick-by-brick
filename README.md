@@ -20,6 +20,25 @@ The files include downloading, exact voxelization, train/validation/test splitti
 PyTorch batching, masked losses, correctness tests, and input/target plots.
 Python 3.10+ is recommended. Run commands from this directory.
 
+## Repository layout
+
+```
+brickbybrick/        importable package (run modules with: python -m brickbybrick.<...>)
+  core.py            shared geometry, encoding, validation
+  common/            backbone U-Net, base dataset, metrics, brick audit + repair (shared)
+  voxel/             original direct dense U-Net pipeline
+  joint/             Joint85: the main joint occupancy / type / anchor model
+  detr/              DETR-style set-prediction baseline
+  structural/        constraint-aware structural loss and its trainer
+  reconstruct/       mesh / multi-view image -> voxels -> bricks, plus rendering
+  viz/               visualization and cross-model analysis
+baselines/           non-learned packers (greedy, BrickGPT) and the comparison harness
+scripts/             shell drivers and standalone helper scripts
+tests/               unittest suite:  python -m unittest discover -s tests
+docs/                design notes, pipeline docs, figures, and the project page
+requirements/        base.txt plus task-specific dependency sets
+```
+
 ## 1. Install and run on the full dataset
 
 Install PyTorch appropriate for your machine if you already have a CUDA-specific
@@ -28,13 +47,14 @@ environment; the commands below otherwise install the default PyPI package.
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.txt
+python -m pip install -r requirements/base.txt
+python -m pip install -e .            # makes the brickbybrick package importable
 
-python download.py --out data/raw
-python prepare.py --raw data/raw --out data/prepared
-python validate_data.py --data data/prepared
-python visualize.py --data data/prepared --out previews --count 3
-python example_batch.py --data data/prepared --batch-size 8
+python scripts/download.py --out data/raw
+python -m brickbybrick.voxel.prepare --raw data/raw --out data/prepared
+python -m brickbybrick.voxel.validate_data --data data/prepared
+python -m brickbybrick.viz.visualize --data data/prepared --out previews --count 3
+python -m brickbybrick.voxel.example_batch --data data/prepared --batch-size 8
 python -m unittest discover -s tests -v
 ```
 
@@ -55,9 +75,9 @@ model or Gurobi.
 For a network smoke test:
 
 ```bash
-python download.py --out data/raw_small --max-per-split 100
-python prepare.py --raw data/raw_small --out data/prepared_small
-python visualize.py --data data/prepared_small --out previews_small
+python scripts/download.py --out data/raw_small --max-per-split 100
+python -m brickbybrick.voxel.prepare --raw data/raw_small --out data/prepared_small
+python -m brickbybrick.viz.visualize --data data/prepared_small --out previews_small
 ```
 
 This selects the FIRST 100 rows per split. It is category-biased and is not an
@@ -268,8 +288,8 @@ grid occupancy. Near-duplicate geometries can still exist.
 
 ```bash
 python -m unittest discover -s tests -v
-python validate_data.py --data data/prepared
-python visualize.py --data data/prepared --out previews --count 3
+python -m brickbybrick.voxel.validate_data --data data/prepared
+python -m brickbybrick.viz.visualize --data data/prepared --out previews --count 3
 ```
 
 Tests cover orientation and axis ordering, all 14 footprints, edge coordinates,
@@ -319,12 +339,12 @@ machine to generate full, real dataset samples and check the torch integration.
 To reproduce local demonstrations without downloading:
 
 ```bash
-python prepare.py --raw examples/synthetic.jsonl --out demo_synthetic --val-fraction 0
-python visualize.py --data demo_synthetic --out demo_synthetic_images
-python example_batch.py --data demo_synthetic --batch-size 2
+python -m brickbybrick.voxel.prepare --raw examples/synthetic.jsonl --out demo_synthetic --val-fraction 0
+python -m brickbybrick.viz.visualize --data demo_synthetic --out demo_synthetic_images
+python -m brickbybrick.voxel.example_batch --data demo_synthetic --batch-size 2
 
-python prepare.py --raw examples/public_preview_layer0.jsonl --out demo_excerpts --val-fraction 0
-python visualize.py --data demo_excerpts --out demo_excerpt_images
+python -m brickbybrick.voxel.prepare --raw examples/public_preview_layer0.jsonl --out demo_excerpts --val-fraction 0
+python -m brickbybrick.viz.visualize --data demo_excerpts --out demo_excerpt_images
 ```
 
 The pre-generated copies in `examples/` use separate directories so these commands

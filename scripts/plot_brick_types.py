@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from render_bricks import shade, stud, polygon, SIZE_COLORS, size_color
+from brickbybrick.reconstruct.render import shade, stud, polygon, SIZE_COLORS, size_color
 
 def visible_polygon(project, points, fill):
     a, b, c = [project(*point) for point in points[:3]]

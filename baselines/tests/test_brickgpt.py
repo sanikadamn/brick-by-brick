@@ -5,11 +5,11 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from core import FOOTPRINTS
+from brickbybrick.core import FOOTPRINTS
 
 try:
     from baselines.brickgpt import pack_brickgpt
-    from brick_audit import audit_bricks
+    from brickbybrick.common.brick_audit import audit_bricks
     pack_brickgpt(np.ones((1, 1, 1), np.uint8), stage='greedy')
     AVAILABLE = True
 except ImportError:

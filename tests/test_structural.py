@@ -5,10 +5,10 @@ import itertools
 import math
 import unittest
 import numpy as np
-from core import FOOTPRINTS, encode
-from joint_encoding import START, TABLE, encode_joint
-from brick_audit import audit_bricks, decode_votes
-from greedy_bricks import pack_bricks
+from brickbybrick.core import FOOTPRINTS, encode
+from brickbybrick.joint.encoding import START, TABLE, encode_joint
+from brickbybrick.common.brick_audit import audit_bricks, decode_votes
+from brickbybrick.common.greedy_bricks import pack_bricks
 
 HAS_TORCH = importlib.util.find_spec('torch') is not None
 EPS = 1e-6
@@ -140,7 +140,7 @@ def brute_force(p_all, ingrid, shape, cap=4.):
 class StructuralTests(unittest.TestCase):
     def setUp(self):
         import torch
-        from structural_losses import VoteGeometry, structure_terms
+        from brickbybrick.structural.losses import VoteGeometry, structure_terms
         torch.manual_seed(0)
         torch.set_num_threads(2)
         self.torch = torch
@@ -187,8 +187,8 @@ class StructuralTests(unittest.TestCase):
 
     def test_hard_votes_match_the_brick_audit(self):
         torch = self.torch
-        from structural_losses import masked_votes
-        from shrink_bricks import shrink_bricks
+        from brickbybrick.structural.losses import masked_votes
+        from brickbybrick.common.shrink_bricks import shrink_bricks
         rng = np.random.default_rng(1)
         shrink_missing = 0
         for trial in range(8):
@@ -363,7 +363,7 @@ class StructuralTests(unittest.TestCase):
 
     def test_gradients_are_finite_and_loss_runs(self):
         torch = self.torch
-        from structural_losses import StructuralJointLoss
+        from brickbybrick.structural.losses import StructuralJointLoss
         rng = np.random.default_rng(3)
         bricks = [(2, 4, 3, 5, 0), (2, 2, 3, 5, 1), (1, 1, 19, 19, 0)]
         d = encode(bricks)
@@ -387,7 +387,7 @@ class StructuralTests(unittest.TestCase):
                 self.assertAlmostEqual(float(parts['total'] - half['total']),
                                        .5 * criterion.weights['stability'] * float(parts['stability']), places=4)
         # A cross-entropy control: the structural terms are reported but carry no gradient.
-        from joint_losses import JointVoxelLoss
+        from brickbybrick.joint.losses import JointVoxelLoss
         control = StructuralJointLoss(occupancy_weight=.1, joint_weight=1., overlap_weight=0., cover_weight=0.,
                                       connectivity_weight=0., stability_weight=0.)
         parts = control(dict(occupancy=occupancy, joint_logits=logits), batch)
@@ -401,7 +401,7 @@ class StructuralTests(unittest.TestCase):
 
     def test_plane_symmetries_keep_labels_consistent_and_the_loss_invariant(self):
         torch = self.torch
-        from joint_augment import PERMUTATIONS, SYMMETRIES, augment_batch, transform_plane
+        from brickbybrick.joint.augment import PERMUTATIONS, SYMMETRIES, augment_batch, transform_plane
         rng = np.random.default_rng(5)
         bricks = [(2, 4, 3, 5, 0), (4, 2, 3, 5, 1), (1, 8, 0, 0, 0), (6, 1, 10, 12, 2), (1, 1, 19, 19, 0), (2, 6, 7, 11, 0)]
         d = encode(bricks)
@@ -444,7 +444,7 @@ class StructuralTests(unittest.TestCase):
 
     def test_refinement_lowers_the_violations_of_one_prediction(self):
         torch = self.torch
-        from structural_losses import refine_votes
+        from brickbybrick.structural.losses import refine_votes
         shape = torch.zeros(1, 20, 20, 20, dtype=torch.bool)
         shape[0, :3, 4:8, 5:11] = True
         logits = torch.randn(1, 85, 32, 32, 32)             # the padded grid is cropped
@@ -477,8 +477,8 @@ class TrainerTests(unittest.TestCase):
         import tempfile
         from pathlib import Path
         import torch
-        from joint_losses import JointVoxelLoss
-        from joint_model import JointBrickUNet
+        from brickbybrick.joint.losses import JointVoxelLoss
+        from brickbybrick.joint.model import JointBrickUNet
         repo = Path(__file__).resolve().parents[1]
         with tempfile.TemporaryDirectory() as t:
             root = Path(t)
@@ -493,15 +493,15 @@ class TrainerTests(unittest.TestCase):
                       '--precision', 'fp32', '--wandb-mode', 'disabled', '--log-every', 1)
             tiny = ('--base-channels', 4, '--blocks-per-stage', 1, '--dropout', 0)
             # From scratch, with the reference cross-entropy switched on as well.
-            run('train_structural.py', *common, *tiny, '--run-dir', root / 'scratch', '--epochs', 1,
+            run('-m', 'brickbybrick.structural.train', *common, *tiny, '--run-dir', root / 'scratch', '--epochs', 1,
                 '--max-train-batches', 2, '--joint-weight', .5)
             # Warm start from that checkpoint, then resume it for one more epoch.
-            out = run('train_structural.py', *common, '--run-dir', root / 'tuned', '--epochs', 2,
+            out = run('-m', 'brickbybrick.structural.train', *common, '--run-dir', root / 'tuned', '--epochs', 2,
                       '--init-from', root / 'scratch/last.pt', '--max-train-batches', 2, '--overlap-form', 'expected',
                       '--preference-final-scale', .2)
             self.assertIn('Epoch 0 (start)', out)
             self.assertIn('Epoch 2:', out)
-            out = run('train_structural.py', '--data', root / 'smoke/prepared', '--workers', 0, '--device', 'cpu',
+            out = run('-m', 'brickbybrick.structural.train', '--data', root / 'smoke/prepared', '--workers', 0, '--device', 'cpu',
                       '--wandb-mode', 'disabled', '--resume', root / 'tuned/last.pt')
             self.assertIn('already complete', out)
             cp = torch.load(root / 'tuned/best.pt', map_location='cpu', weights_only=False)

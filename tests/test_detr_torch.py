@@ -2,12 +2,12 @@
 import unittest
 import numpy as np
 import torch
-from core import encode
-from detr_model import BrickDETR
-from detr_losses import BrickSetLoss, box_masks, expected_boxes
-from detr_dataset import make_loader
-from detr_geometry import target_from_arrays
-from detr_runtime import evaluate_loader
+from brickbybrick.core import encode
+from brickbybrick.detr.model import BrickDETR
+from brickbybrick.detr.losses import BrickSetLoss, box_masks, expected_boxes
+from brickbybrick.detr.dataset import make_loader
+from brickbybrick.detr.geometry import target_from_arrays
+from brickbybrick.detr.runtime import evaluate_loader
 
 
 def sample(bricks):

@@ -15,7 +15,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "baselines" / "third_party" / "mesh2brick"))
-from brick_audit import audit_bricks  # noqa: E402
+from brickbybrick.common.brick_audit import audit_bricks  # noqa: E402
 from baselines.stability_highs import analyze_bricks  # noqa: E402
 
 ZERO_REF = np.zeros((20, 20, 20), np.uint8)  # connectivity/grounding ignore the reference

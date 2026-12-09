@@ -16,7 +16,7 @@ if out.exists() and (not out.is_dir() or any(out.iterdir())):
     raise SystemExit('REPAIR_OUT must be new or empty')
 PY
 bash scripts/audit_model.sh
-"${PYTHON_BIN:-python}" shrink_bricks.py \
+"${PYTHON_BIN:-python}" -m brickbybrick.common.shrink_bricks \
   --audit-dir "$AUDIT_OUT" --out "$REPAIR_OUT" \
   --priority "${SHRINK_PRIORITY:-votes}" \
   --anchor-mode "${ANCHOR_MODE:-contained}" \

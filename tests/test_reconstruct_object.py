@@ -11,7 +11,7 @@ try:
     import trimesh
     import rtree
     from skimage.measure import marching_cubes
-    from reconstruct_object import BRICK_MM, fit_and_voxelize, reconstruct
+    from brickbybrick.reconstruct.object import BRICK_MM, fit_and_voxelize, reconstruct
 except ImportError:
     trimesh = None
 
@@ -24,9 +24,10 @@ class ReconstructionTests(unittest.TestCase):
             root = Path(directory)
             mesh = trimesh.creation.box(extents=[7.8 * 8, 9.6 * 2, 7.8 * 4])
             mesh.export(root / 'input.ply')
-            result = subprocess.run([sys.executable, str(Path(__file__).resolve().parents[1] / 'voxelize_mesh.py'),
+            result = subprocess.run([sys.executable, '-m', 'brickbybrick.reconstruct.voxelize_mesh',
                                      '--mesh', str(root / 'input.ply'), '--up', 'y',
-                                     '--out', str(root / 'output')], capture_output=True, text=True)
+                                     '--out', str(root / 'output')],
+                                    cwd=Path(__file__).resolve().parents[1], capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
             with np.load(root / 'output' / 'voxels.npz') as saved:
                 expected = np.zeros((1, 20, 20, 20), dtype=np.uint8)

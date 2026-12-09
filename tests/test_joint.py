@@ -4,9 +4,9 @@ from pathlib import Path
 import tempfile
 import unittest
 import numpy as np
-from core import FOOTPRINTS,encode
-from joint_encoding import TABLE,START,encode_joint,decode_joint
-from prepare_joint import convert
+from brickbybrick.core import FOOTPRINTS,encode
+from brickbybrick.joint.encoding import TABLE,START,encode_joint,decode_joint
+from brickbybrick.joint.prepare import convert
 
 class EncodingTests(unittest.TestCase):
     def test_all_85_positions_roundtrip(self):
@@ -63,8 +63,8 @@ HAS_TORCH=importlib.util.find_spec('torch') is not None
 class TorchTests(unittest.TestCase):
     def test_shapes_decode_gradients_and_loss(self):
         import torch
-        from joint_model import JointBrickUNet
-        from joint_losses import JointVoxelLoss
+        from brickbybrick.joint.model import JointBrickUNet
+        from brickbybrick.joint.losses import JointVoxelLoss
         torch.set_num_threads(2)
         d=encode([(2,4,3,5,0)])
         batch={k:torch.from_numpy(d[k].copy())[None] for k in ('input','occupancy','brick_type','anchor_offset','valid_mask')}
@@ -86,7 +86,7 @@ class TorchTests(unittest.TestCase):
     def test_uniform_joint_loss_and_ignored_background(self):
         import math
         import torch
-        from joint_losses import JointVoxelLoss
+        from brickbybrick.joint.losses import JointVoxelLoss
         logits=torch.zeros(1,85,2,2,2,requires_grad=True)
         target=torch.full((1,2,2,2),-100,dtype=torch.long);target[0,0,0,0]=0
         b=dict(valid_mask=target!=-100,joint_class=target,brick_type=target.clone(),occupancy=(target!=-100).float()[:,None])
@@ -97,7 +97,7 @@ class TorchTests(unittest.TestCase):
         self.assertEqual(float(logits.grad[:,:,1,1,1].abs().sum()),0.)
     def test_joint_dataset_on_original_files(self):
         import torch
-        from joint_dataset import make_loader
+        from brickbybrick.joint.dataset import make_loader
         root=Path(__file__).resolve().parents[1]/'examples/synthetic_prepared'
         batch=next(iter(make_loader(root,batch_size=2)))
         self.assertEqual(batch['joint_class'].dtype,torch.int64)

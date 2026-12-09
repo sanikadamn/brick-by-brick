@@ -8,12 +8,12 @@ import numpy as np
 HAS_TORCH=importlib.util.find_spec('torch') is not None
 if HAS_TORCH:
     import torch
-    from model import BrickUNet
-    from losses import WeightedVoxelLoss
-    from metrics import VoxelMetrics
-    from dataset import offsets_to_absolute
-    from core import encode
-    from training_utils import save_checkpoint,ExperimentLogger
+    from brickbybrick.common.backbone import BrickUNet
+    from brickbybrick.voxel.losses import WeightedVoxelLoss
+    from brickbybrick.common.metrics import VoxelMetrics
+    from brickbybrick.common.dataset import offsets_to_absolute
+    from brickbybrick.core import encode
+    from brickbybrick.common.training_utils import save_checkpoint,ExperimentLogger
 
 
 @unittest.skipUnless(HAS_TORCH,'PyTorch not installed')

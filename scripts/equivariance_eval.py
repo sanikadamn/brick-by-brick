@@ -30,13 +30,13 @@ import numpy as np
 import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from brick_audit import voxel_grid
-from core import FOOTPRINTS
-from detr_runtime import load_checkpoint as load_detr
-from joint_model import JointBrickUNet
-from model import BrickUNet
-from training_utils import resolve_device
-from compare_validation import load_dense, predict_batch
+from brickbybrick.common.brick_audit import voxel_grid
+from brickbybrick.core import FOOTPRINTS
+from brickbybrick.detr.runtime import load_checkpoint as load_detr
+from brickbybrick.joint.model import JointBrickUNet
+from brickbybrick.common.backbone import BrickUNet
+from brickbybrick.common.training_utils import resolve_device
+from brickbybrick.viz.compare_validation import load_dense, predict_batch
 
 SIZE_CLASSES = [(1, 1), (1, 2), (1, 4), (1, 6), (1, 8), (2, 2), (2, 4), (2, 6)]
 SC_ID = {}

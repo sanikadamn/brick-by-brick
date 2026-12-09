@@ -16,13 +16,13 @@ import numpy as np
 import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from brick_audit import voxel_grid
-from compare_validation import load_dense, predict_batch
-from detr_runtime import load_checkpoint as load_detr
-from joint_model import JointBrickUNet
-from model import BrickUNet
-from shrink_bricks import shrink_bricks
-from training_utils import resolve_device
+from brickbybrick.common.brick_audit import voxel_grid
+from brickbybrick.viz.compare_validation import load_dense, predict_batch
+from brickbybrick.detr.runtime import load_checkpoint as load_detr
+from brickbybrick.joint.model import JointBrickUNet
+from brickbybrick.common.backbone import BrickUNet
+from brickbybrick.common.shrink_bricks import shrink_bricks
+from brickbybrick.common.training_utils import resolve_device
 
 
 def truth_bricks(raw):

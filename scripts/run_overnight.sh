@@ -23,7 +23,7 @@ run_step equiv_val $PY scripts/equivariance_eval.py --data prepared --split val 
 
 # --- 1. Held-out TEST-set buildability for the 3 learned models ---
 rm -rf brick_audits/test_comparison
-run_step test_buildability $PY compare_validation.py \
+run_step test_buildability $PY -m brickbybrick.viz.compare_validation \
   --data prepared_test --out brick_audits/test_comparison \
   --unet-checkpoint ckpts/unet_best.pt --joint-checkpoint ckpts/joint85_best.pt \
   --detr-checkpoint ckpts/detr_best.pt --device cuda --batch-size 8
@@ -35,7 +35,7 @@ run_step equiv_test $PY scripts/equivariance_eval.py --data prepared --split tes
 
 # --- 3. DETR D4-augmented fine-tune (warm start from baseline) ---
 rm -rf runs/detr_aug_ft
-run_step detr_aug_ft $PY train_detr.py --data prepared --run-dir runs/detr_aug_ft \
+run_step detr_aug_ft $PY -m brickbybrick.detr.train --data prepared --run-dir runs/detr_aug_ft \
   --run-name detr_aug_ft --init-from ckpts/detr_best.pt --augment-xy \
   --epochs 15 --warmup-epochs 1 --lr 5e-5 --min-lr 1e-6 --batch-size 16 \
   --num-queries 416 --base-channels 32 --hidden-dim 128 --decoder-layers 4 \
@@ -43,7 +43,7 @@ run_step detr_aug_ft $PY train_detr.py --data prepared --run-dir runs/detr_aug_f
 
 # --- 4. DETR fine-tune WITHOUT augmentation (matched-budget control) ---
 rm -rf runs/detr_noaug_ft
-run_step detr_noaug_ft $PY train_detr.py --data prepared --run-dir runs/detr_noaug_ft \
+run_step detr_noaug_ft $PY -m brickbybrick.detr.train --data prepared --run-dir runs/detr_noaug_ft \
   --run-name detr_noaug_ft --init-from ckpts/detr_best.pt \
   --epochs 15 --warmup-epochs 1 --lr 5e-5 --min-lr 1e-6 --batch-size 16 \
   --num-queries 416 --base-channels 32 --hidden-dim 128 --decoder-layers 4 \
@@ -66,7 +66,7 @@ for tag in aug noaug; do
   ck=runs/detr_${tag}_ft/best.pt
   if [ -f "$ck" ]; then
     rm -rf brick_audits/val_detr_${tag}
-    run_step build_detr_${tag} $PY compare_validation.py --data prepared \
+    run_step build_detr_${tag} $PY -m brickbybrick.viz.compare_validation --data prepared \
       --out brick_audits/val_detr_${tag} --unet-checkpoint ckpts/unet_best.pt \
       --joint-checkpoint ckpts/joint85_best.pt --detr-checkpoint "$ck" \
       --device cuda --batch-size 8

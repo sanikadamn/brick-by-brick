@@ -6,9 +6,9 @@ from pathlib import Path
 import tempfile
 import unittest
 import numpy as np
-from core import FOOTPRINTS,TYPE_TO_ID,encode,parse_bricks,validate,geometry_hash,decode_targets
-from prepare import prepare
-from validate_data import check
+from brickbybrick.core import FOOTPRINTS,TYPE_TO_ID,encode,parse_bricks,validate,geometry_hash,decode_targets
+from brickbybrick.voxel.prepare import prepare
+from brickbybrick.voxel.validate_data import check
 
 
 def row(sid,oid,text,split='train'):
@@ -166,7 +166,7 @@ class PreparationTests(unittest.TestCase):
     @unittest.skipUnless(importlib.util.find_spec('torch'),'PyTorch not installed')
     def test_torch_batch_loss_backward_and_corruption(self):
         import torch
-        from dataset import make_loader,dense_losses,offsets_to_absolute,BrickVoxelDataset
+        from brickbybrick.common.dataset import make_loader,dense_losses,offsets_to_absolute,BrickVoxelDataset
         root,_=self.run_prepare(val_fraction=0.)
         batch=next(iter(make_loader(root,batch_size=2)))
         self.assertEqual(batch['input'].shape,(2,1,20,20,20))

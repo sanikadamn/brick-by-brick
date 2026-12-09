@@ -556,7 +556,7 @@ def packer_layouts(pieces):
     """Layouts produced by the project's packers for the occupancy of small pieces."""
     from baselines.brickgpt import pack_brickgpt
     from baselines.enhanced import pack_enhanced
-    from greedy_bricks import pack_bricks
+    from brickbybrick.common.greedy_bricks import pack_bricks
     out = []
     for name, bricks in pieces:
         occ = np.zeros((WORLD, WORLD, WORLD), dtype=np.uint8)  # [Z, Y, X]

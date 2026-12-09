@@ -17,7 +17,7 @@ import matplotlib.colors as mcolors  # noqa: E402
 from matplotlib.patches import Patch  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from render_bricks import SIZE_COLORS  # noqa: E402
+from brickbybrick.reconstruct.render import SIZE_COLORS  # noqa: E402
 
 COLUMNS = ["Ground truth", "Independent U-Net", "Joint85", "DETR", "DETR+aug"]
 SIZE_ORDER = [(1, 1), (1, 2), (1, 4), (1, 6), (1, 8), (2, 2), (2, 4), (2, 6)]

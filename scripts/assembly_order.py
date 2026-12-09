@@ -20,7 +20,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from render_bricks import SIZE_COLORS  # noqa: E402
+from brickbybrick.reconstruct.render import SIZE_COLORS  # noqa: E402
 
 
 def cells_of(brick):

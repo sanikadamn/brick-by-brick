@@ -12,4 +12,4 @@ else
 fi
 if [[ -n "${REFERENCE_KEY:-}" ]]; then args+=(--reference-key "$REFERENCE_KEY"); fi
 if [[ -n "${MODEL_GRID:-}" ]]; then args+=(--model-grid "$MODEL_GRID"); fi
-"${PYTHON_BIN:-python}" audit_checkpoint.py "${args[@]}" "$@"
+"${PYTHON_BIN:-python}" -m brickbybrick.viz.audit_checkpoint "${args[@]}" "$@"

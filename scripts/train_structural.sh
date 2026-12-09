@@ -40,5 +40,5 @@ args=(
 if [[ -n "${INIT_FROM:-}" ]]; then args+=(--init-from "$INIT_FROM"); fi
 if [[ "${AUGMENT_XY:-0}" == 1 ]]; then args+=(--augment-xy); fi
 if [[ -n "${RESUME:-}" ]]; then args+=(--resume "$RESUME"); fi
-"$PYTHON_BIN" train_structural.py "${args[@]}"
+"$PYTHON_BIN" -m brickbybrick.structural.train "${args[@]}"
 printf 'Training checkpoints: %s\n' "$RUN_DIR"
