@@ -5,51 +5,50 @@ import torch.nn.functional as F
 from brickbybrick.common.backbone import BrickUNet,norm
 from brickbybrick.joint.encoding import TABLE
 
-
-class AttentionGate(nn.Module):
-    """Additive attention gate (Attention U-Net) over one skip connection.
-
-    The upsampled decoder feature g gates the encoder skip x: both are projected
-    to `inter` channels with 1x1x1 convolutions, summed, rectified, scored to a
-    single channel and squashed to per-voxel coefficients in (0,1) that reweight
-    the skip before it is concatenated into the decoder.
-    """
-    def __init__(self,decoder_channels,skip_channels,inter):
+class SpatialAttentionGate(nn.Module):
+    """Additive attention gate on one skip connection: the upsampled decoder feature
+    scores every encoder voxel and reweights the skipped features before concatenation."""
+    def __init__(self, skip_channels, decoder_channels):
         super().__init__()
-        self.decoder_projection=nn.Conv3d(decoder_channels,inter,1,bias=False)
-        self.skip_projection=nn.Conv3d(skip_channels,inter,1,bias=False)
-        self.score=nn.Conv3d(inter,1,1)
-    def forward(self,g,skip):
-        a=F.silu(self.decoder_projection(g)+self.skip_projection(skip))
-        return skip*torch.sigmoid(self.score(a))
+        hidden = skip_channels // 2
+        self.skip_projection = nn.Conv3d(skip_channels, hidden, 1, bias=False)
+        self.decoder_projection = nn.Conv3d(decoder_channels, hidden, 1, bias=False)
+        self.score = nn.Conv3d(hidden, 1, 1)
+
+    def forward(self, skip, decoder):
+        features = self.skip_projection(skip) + self.decoder_projection(decoder)
+        return skip * self.score(F.silu(features)).sigmoid()
 
 
 class JointBrickUNet(BrickUNet):
     def __init__(self,base_channels=32,blocks_per_stage=2,dropout=.1,
-                 attention=False,high_resolution_blocks=None,**_ignored):
+                 attention=False, high_resolution_blocks=None):
         super().__init__(base_channels,blocks_per_stage,dropout)
+        if high_resolution_blocks is not None:
+            if not 1 <= high_resolution_blocks <= blocks_per_stage:
+                raise ValueError('High-resolution blocks must be between 1 and blocks_per_stage')
+            self.encoders[0] = self.encoders[0][:high_resolution_blocks]
+            self.decoders[-1] = self.decoders[-1][:high_resolution_blocks]
         # Remove the independent type and anchor heads from THIS subclass only.
         del self.type_head;del self.anchor_head
         c=base_channels
         self.joint_head=nn.Sequential(nn.Conv3d(c,c,3,padding=1,bias=False),norm(c),
                                      nn.SiLU(),nn.Conv3d(c,85,1))
+        self.attention_gates = nn.ModuleList(
+            SpatialAttentionGate(c * 2**level, c * 2**(level + 1))
+            for level in (2, 1, 0)
+        ) if attention else None
         self.register_buffer('joint_table',torch.from_numpy(TABLE.copy()))
-        self.attention=bool(attention)
-        if self.attention:
-            ch=[base_channels*2**i for i in range(4)]   # encoder/skip channel widths
-            # Decoder steps k=0,1,2 upsample feature ch[3-k] and gate skip ch[2-k].
-            self.attention_gates=nn.ModuleList(
-                [AttentionGate(ch[3-k],ch[2-k],ch[2-k]//2) for k in range(3)])
     def forward(self,x):
         if x.ndim!=5 or x.shape[1]!=1 or min(x.shape[-3:])<8:
             raise ValueError('Expected [B,1,Z,Y,X], spatial dimensions >=8')
         skips=[]
         for i,encoder in enumerate(self.encoders):
             x=encoder(self.pool(x) if i else x);skips.append(x)
-        gates=self.attention_gates if getattr(self,'attention',False) else [None]*len(self.decoders)
-        for decoder,gate,skip in zip(self.decoders,gates,reversed(skips[:-1])):
+        for level, (decoder, skip) in enumerate(zip(self.decoders, reversed(skips[:-1]))):
             x=F.interpolate(x,size=skip.shape[-3:],mode='trilinear',align_corners=False)
-            if gate is not None: skip=gate(x,skip)
+            if self.attention_gates is not None:
+                skip = self.attention_gates[level](skip, x)
             x=decoder(torch.cat([x,skip],1))
         logits=self.joint_head(x)
         # Hard MAP joint decoding for metrics/plots, not used in differentiable loss.
