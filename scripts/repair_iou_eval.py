@@ -75,6 +75,8 @@ def main():
     p.add_argument("--data", type=Path, default=Path("data/prepared"))
     p.add_argument("--split", default="val", choices=["val", "test"])
     p.add_argument("--limit", type=int, default=0, help="cap structures (0 = all)")
+    p.add_argument("--shard", type=int, nargs=2, default=(0, 1), metavar=("K", "N"),
+                   help="score only structures K, K+N, K+2N, ... (parallel runs; merge per_structure.npz)")
     p.add_argument("--batch-size", type=int, default=16)
     p.add_argument("--threshold", type=float, default=0.5)
     p.add_argument("--min-votes", type=int, default=1)
@@ -93,6 +95,7 @@ def main():
     rows = [json.loads(line) for line in (a.data / f"{a.split}.jsonl").read_text().splitlines() if line.strip()]
     if a.limit:
         rows = rows[:a.limit]
+    rows = rows[a.shard[0]::a.shard[1]]
 
     stages = ("before", "after")
     per = {s: dict(gaps=[], extra=[], iou=[], overlap=[], bricks=[], shares=[]) for s in stages}
